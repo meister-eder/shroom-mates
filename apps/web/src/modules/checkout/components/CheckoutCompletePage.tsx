@@ -115,9 +115,11 @@ export const CheckoutCompletePage = () => {
 };
 
 const Shell = ({ title, children }: { title: string; children: ReactNode }) => (
-  <div className="shop-notice">
-    <MatesEyes size={160} alt="" className="shop-eyes shop-eyes--wide" />
-    <h1 className="shop-h1 shop-h1--sm">{title}</h1>
-    {children}
+  <div className="shop-page">
+    <div className="shop-notice">
+      <MatesEyes size={160} alt="" className="shop-eyes shop-eyes--wide" />
+      <h1 className="shop-h1 shop-h1--sm">{title}</h1>
+      {children}
+    </div>
   </div>
 );

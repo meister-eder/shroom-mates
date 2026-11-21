@@ -90,17 +90,19 @@ export const CheckoutPage = ({
 
   if (!cart || !cart.items?.length) {
     return (
-      <div className="shop-notice">
-        <MatesEyes size={180} alt="" className="shop-eyes" />
-        <h1 className="shop-h1 shop-h1--sm">Dein Pilzkorb ist leer</h1>
-        <p className="shop-notice-lead">Hier wächst noch nichts.</p>
-        <p className="shop-notice-copy">
-          Die Mates langweilen sich. Füge Produkte hinzu, bevor du zur Kasse
-          gehst.
-        </p>
-        <a href="/shop/" className="btn btn--primary">
-          Zum Sortiment
-        </a>
+      <div className="shop-page">
+        <div className="shop-notice">
+          <MatesEyes size={180} alt="" className="shop-eyes" />
+          <h1 className="shop-h1 shop-h1--sm">Dein Pilzkorb ist leer</h1>
+          <p className="shop-notice-lead">Hier wächst noch nichts.</p>
+          <p className="shop-notice-copy">
+            Die Mates langweilen sich. Füge Produkte hinzu, bevor du zur Kasse
+            gehst.
+          </p>
+          <a href="/shop/" className="btn btn--primary">
+            Zum Sortiment
+          </a>
+        </div>
       </div>
     );
   }

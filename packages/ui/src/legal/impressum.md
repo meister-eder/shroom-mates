@@ -1,8 +1,8 @@
 ## Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)
 
 shroom-mates GbR<br>
-Markranstädter Straße 8<br>
-04229 Leipzig<br>
+Franz-Flemming-Straße 25<br>
+04179 Leipzig<br>
 Deutschland
 
 **Vertreten durch die Gesellschafter:**<br>

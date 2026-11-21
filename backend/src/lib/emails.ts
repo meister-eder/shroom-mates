@@ -41,7 +41,7 @@ export type OrderForEmail = {
 };
 
 const ACCENT = "#d63a00";
-const SHOP_URL = process.env.SHOP_PUBLIC_URL || "https://shop.shroom-mates.de";
+const SHOP_URL = process.env.SHOP_PUBLIC_URL || "https://shroom-mates.de";
 const CONTACT = process.env.EMAIL_REPLY_TO || "hey@shroom-mates.de";
 
 const esc = (value: unknown) =>
@@ -90,7 +90,7 @@ function layout(title: string, body: string): string {
     <tr><td style="padding:8px 28px 28px;font-size:15px;line-height:1.55;">${body}</td></tr>
   </table>
   <p style="max-width:560px;margin:16px auto 0;font-size:12px;color:#6b6b6b;text-align:center;">
-    shroom-mates GbR · Markranstädter Straße 8 · 04229 Leipzig ·
+    shroom-mates GbR · Franz-Flemming-Straße 25 · 04179 Leipzig ·
     <a href="mailto:${esc(CONTACT)}" style="color:#6b6b6b;">${esc(CONTACT)}</a>
   </p>
 </body></html>`;
@@ -271,7 +271,7 @@ export function withdrawalReceivedEmail(w: WithdrawalForEmail): EmailContent {
        „${esc(statement)}“<br>
        Name: ${esc(w.name)} · E-Mail: ${esc(w.email)}${w.message?.trim() ? `<br>Nachricht: ${esc(w.message.trim())}` : ""}
      </p>
-     <p>Bitte senden Sie die Ware an: shroom-mates GbR, Markranstädter Straße 8, 04229 Leipzig. Wir melden uns zur Rückabwicklung.</p>
+     <p>Bitte senden Sie die Ware an: shroom-mates GbR, Franz-Flemming-Straße 25, 04179 Leipzig. Wir melden uns zur Rückabwicklung.</p>
      <p style="font-size:13px;color:#6b6b6b;">Diese E-Mail bestätigt nur den Eingang Ihrer Erklärung. Referenz: ${esc(w.id)}</p>`,
   );
 
@@ -283,7 +283,7 @@ Inhalt Ihrer Erklärung:
 „${statement}“
 Name: ${w.name} · E-Mail: ${w.email}${w.message?.trim() ? `\nNachricht: ${w.message.trim()}` : ""}
 
-Bitte senden Sie die Ware an: shroom-mates GbR, Markranstädter Straße 8, 04229 Leipzig. Wir melden uns zur Rückabwicklung.
+Bitte senden Sie die Ware an: shroom-mates GbR, Franz-Flemming-Straße 25, 04179 Leipzig. Wir melden uns zur Rückabwicklung.
 
 Diese E-Mail bestätigt nur den Eingang Ihrer Erklärung. Referenz: ${w.id}`;
 

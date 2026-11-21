@@ -42,6 +42,8 @@ const placeholders = [
   "var(--color-olive-soft)",
 ];
 const productColors = ["pink", "lavender", "olive-soft"];
+// Mycelium growth effect hidden for now; set to true to bring it back.
+const showMycelium = false;
 ---
 
 <Layout
@@ -51,7 +53,7 @@ const productColors = ["pink", "lavender", "olive-soft"];
   isLandingPage={true}
   active="home"
 >
-  <MyceliumScroll />
+  {showMycelium && <MyceliumScroll />}
   <div class="landing">
     <PageHero wideTitle eyebrow={heroEyebrow} titleHtml={heroTitleHtml} lead={teaserText}>
       <Fragment slot="actions">

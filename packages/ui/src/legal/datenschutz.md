@@ -3,7 +3,7 @@ Stand: <mark class="legal-open">offen: Datum</mark>
 ## 1. Verantwortlicher
 
 shroom-mates GbR, vertreten durch Emmelie Kunz und Tim Eder<br>
-Markranstädter Straße 8, 04229 Leipzig<br>
+Franz-Flemming-Straße 25, 04179 Leipzig<br>
 E-Mail: hey@shroom-mates.de
 
 Einen Datenschutzbeauftragten haben wir nicht benannt, da wir hierzu gesetzlich nicht verpflichtet sind.

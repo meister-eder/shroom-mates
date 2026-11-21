@@ -4,9 +4,9 @@ Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertr
 
 Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag, an dem Sie oder ein von Ihnen benannter Dritter, der nicht der Beförderer ist, die Waren in Besitz genommen haben bzw. hat. <mark class="legal-check">prüfen: falls Bestellungen in mehreren Paketen versandt werden: „… die letzte Ware in Besitz genommen haben bzw. hat.“</mark>
 
-Um Ihr Widerrufsrecht auszuüben, müssen Sie uns (shroom-mates GbR, Markranstädter Straße 8, 04229 Leipzig, Telefon: <mark class="legal-open">offen: Telefonnummer</mark>, E-Mail: hey@shroom-mates.de) mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder eine E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das beigefügte Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.
+Um Ihr Widerrufsrecht auszuüben, müssen Sie uns (shroom-mates GbR, Franz-Flemming-Straße 25, 04179 Leipzig, Telefon: <mark class="legal-open">offen: Telefonnummer</mark>, E-Mail: hey@shroom-mates.de) mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder eine E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das beigefügte Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.
 
-Sie können Ihr Widerrufsrecht auch online unter https://shop.shroom-mates.de/vertrag-widerrufen/ ausüben. Wenn Sie diese Online-Funktion nutzen, übermitteln wir Ihnen auf einem dauerhaften Datenträger (z. B. durch eine E-Mail) unverzüglich eine Eingangsbestätigung mit Informationen zum Inhalt der Widerrufserklärung sowie dem Datum und der Uhrzeit ihres Eingangs.
+Sie können Ihr Widerrufsrecht auch online unter https://shroom-mates.de/vertrag-widerrufen/ ausüben. Wenn Sie diese Online-Funktion nutzen, übermitteln wir Ihnen auf einem dauerhaften Datenträger (z. B. durch eine E-Mail) unverzüglich eine Eingangsbestätigung mit Informationen zum Inhalt der Widerrufserklärung sowie dem Datum und der Uhrzeit ihres Eingangs.
 
 Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.
 
@@ -16,7 +16,7 @@ Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von 
 
 Wir können die Rückzahlung verweigern, bis wir die Waren wieder zurückerhalten haben oder bis Sie den Nachweis erbracht haben, dass Sie die Waren zurückgesandt haben, je nachdem, welches der frühere Zeitpunkt ist.
 
-Sie haben die Waren unverzüglich und in jedem Fall spätestens binnen vierzehn Tagen ab dem Tag, an dem Sie uns über den Widerruf dieses Vertrags unterrichten, an uns (shroom-mates GbR, Markranstädter Straße 8, 04229 Leipzig) zurückzusenden oder zu übergeben. Die Frist ist gewahrt, wenn Sie die Waren vor Ablauf der Frist von vierzehn Tagen absenden.
+Sie haben die Waren unverzüglich und in jedem Fall spätestens binnen vierzehn Tagen ab dem Tag, an dem Sie uns über den Widerruf dieses Vertrags unterrichten, an uns (shroom-mates GbR, Franz-Flemming-Straße 25, 04179 Leipzig) zurückzusenden oder zu übergeben. Die Frist ist gewahrt, wenn Sie die Waren vor Ablauf der Frist von vierzehn Tagen absenden.
 
 Sie tragen die unmittelbaren Kosten der Rücksendung der Waren. <mark class="legal-open">offen: Entscheidung – alternativ „Wir tragen die Kosten der Rücksendung der Waren.“</mark>
 
@@ -32,7 +32,7 @@ Das Widerrufsrecht erlischt vorzeitig bei Verträgen zur Lieferung versiegelter 
 
 (Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)
 
-– An shroom-mates GbR, Markranstädter Straße 8, 04229 Leipzig, E-Mail: hey@shroom-mates.de:
+– An shroom-mates GbR, Franz-Flemming-Straße 25, 04179 Leipzig, E-Mail: hey@shroom-mates.de:
 
 – Hiermit widerrufe(n) ich/wir (\*) den von mir/uns (\*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (\*)/die Erbringung der folgenden Dienstleistung (\*)
 

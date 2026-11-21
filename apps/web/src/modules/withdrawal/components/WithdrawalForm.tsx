@@ -60,8 +60,8 @@ export const WithdrawalForm = () => {
           E-Mail geschickt.
         </p>
         <p className="withdraw-note">
-          Bitte sende die Ware an: shroom-mates GbR, Markranstädter Straße 8,
-          04229 Leipzig. Wir melden uns zur Rückabwicklung. Referenz:{" "}
+          Bitte sende die Ware an: shroom-mates GbR, Franz-Flemming-Straße 25,
+          04179 Leipzig. Wir melden uns zur Rückabwicklung. Referenz:{" "}
           {received.id}
         </p>
       </div>

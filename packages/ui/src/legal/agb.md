@@ -2,9 +2,9 @@ Stand: <mark class="legal-open">offen: Datum</mark>
 
 ## § 1 Geltungsbereich, Anbieter
 
-(1) Diese AGB gelten für alle Bestellungen, die Sie über unseren Online-Shop unter https://shop.shroom-mates.de abschließen.
+(1) Diese AGB gelten für alle Bestellungen, die Sie über unseren Online-Shop unter https://shroom-mates.de/shop/ abschließen.
 
-(2) Ihr Vertragspartner ist die shroom-mates GbR, vertreten durch die Gesellschafter Emmelie Kunz und Tim Eder, Markranstädter Straße 8, 04229 Leipzig, E-Mail: hey@shroom-mates.de, Telefon: <mark class="legal-open">offen: Telefonnummer</mark>.
+(2) Ihr Vertragspartner ist die shroom-mates GbR, vertreten durch die Gesellschafter Emmelie Kunz und Tim Eder, Franz-Flemming-Straße 25, 04179 Leipzig, E-Mail: hey@shroom-mates.de, Telefon: <mark class="legal-open">offen: Telefonnummer</mark>.
 
 (3) Unser Online-Shop richtet sich an Verbraucher mit Lieferadresse in Deutschland. Verbraucher ist jede natürliche Person, die ein Rechtsgeschäft zu Zwecken abschließt, die überwiegend weder ihrer gewerblichen noch ihrer selbständigen beruflichen Tätigkeit zugerechnet werden können (§ 13 BGB).
 

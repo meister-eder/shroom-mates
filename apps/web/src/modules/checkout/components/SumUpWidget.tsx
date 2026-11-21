@@ -28,6 +28,8 @@ declare global {
 
 const SUMUP_SDK_URL = "https://gateway.sumup.com/gateway/ecom/card/v2/sdk.js";
 const SUMUP_WIDGET_ID = "sumup-card-widget";
+/** Without onLoad by then (e.g. blocked locale request), show the load error. */
+const SUMUP_LOAD_TIMEOUT_MS = 15_000;
 
 let sdkPromise: Promise<void> | null = null;
 
@@ -84,6 +86,10 @@ export const SumUpWidget = ({
     const container = containerRef.current;
     let cancelled = false;
     let instance: { unmount?: () => void; submit?: () => void } | void;
+    let loaded = false;
+    const loadTimer = window.setTimeout(() => {
+      if (!cancelled && !loaded) callbacks.current.onLoadError();
+    }, SUMUP_LOAD_TIMEOUT_MS);
 
     loadSumUpSdk()
       .then(() => {
@@ -94,6 +100,10 @@ export const SumUpWidget = ({
           checkoutId,
           locale: "de-DE",
           showSubmitButton: false,
+          onLoad: () => {
+            loaded = true;
+            window.clearTimeout(loadTimer);
+          },
           onResponse: (type, body) => callbacks.current.onResponse(type, body),
         });
         const card = instance;
@@ -102,11 +112,13 @@ export const SumUpWidget = ({
         );
       })
       .catch(() => {
+        window.clearTimeout(loadTimer);
         if (!cancelled) callbacks.current.onLoadError();
       });
 
     return () => {
       cancelled = true;
+      window.clearTimeout(loadTimer);
       callbacks.current.onReady(null);
       instance?.unmount?.();
       if (container) container.innerHTML = "";
