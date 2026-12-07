@@ -191,7 +191,19 @@ const tinkturen = defineCollection({
   }),
 });
 
+// Site-wide notice banner (shown at the top of every page while active)
+const notice = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/notice' }),
+  schema: z.object({
+    active: z.boolean(),
+    text: z.string(),
+    linkText: z.string().optional(),
+    linkUrl: z.string().optional(),
+  }),
+});
+
 export const collections = {
+  notice,
   values,
   aboutUs,
   'landing-page': landingPage,

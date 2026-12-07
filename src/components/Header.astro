@@ -2,9 +2,28 @@
 import SvgHeading from "./SvgHeading.astro";
 import { Image } from "astro:assets";
 import logoWithShrooms from "../assets/images/logo_with_shrooms.png";
+import { getCollection } from "astro:content";
+
+const noticeEntry = (await getCollection("notice"))[0];
+const notice = noticeEntry?.data.active ? noticeEntry.data : null;
 ---
 
 <header role="banner" transition:persist="header">
+  {
+    notice && (
+      <div class="site-notice" role="status">
+        <p>
+          {notice.text}
+          {notice.linkUrl && (
+            <>
+              {" "}
+              <a href={notice.linkUrl}>{notice.linkText ?? "Mehr erfahren"} →</a>
+            </>
+          )}
+        </p>
+      </div>
+    )
+  }
   <nav role="navigation" aria-label="Hauptnavigation">
     <a href="/" class="desktop-logo" aria-label="Shroom-Mates Startseite">
       <Image
@@ -127,6 +146,40 @@ import logoWithShrooms from "../assets/images/logo_with_shrooms.png";
 </script>
 
 <style>
+  .site-notice {
+    background: #000;
+    color: #fff;
+    text-align: center;
+    padding: 0.45rem 1rem;
+    font-size: 0.9rem;
+    line-height: 1.35;
+  }
+
+  .site-notice p {
+    margin: 0;
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+
+  .site-notice a {
+    color: #fff;
+    font-weight: 600;
+    text-decoration: underline;
+    white-space: nowrap;
+  }
+
+  .site-notice a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 768px) {
+    .site-notice {
+      font-size: 0.8rem;
+      padding: 0.35rem 0.75rem;
+    }
+  }
+
   header {
     position: fixed;
     top: 0;

@@ -31,6 +31,31 @@ media:
 # Content Configuration
 # Define content types and their structure
 content:
+  # Site-wide notice banner at the top of every page
+  - name: notice
+    label: Hinweis-Banner
+    type: file
+    path: src/content/notice/content.md
+    format: yaml-frontmatter
+    fields:
+      - name: active
+        label: Banner anzeigen
+        type: boolean
+        default: false
+        description: Schaltet die schwarze Hinweis-Leiste oben auf allen Seiten an/aus
+      - name: text
+        label: Hinweis-Text
+        type: text
+        required: true
+      - name: linkText
+        label: Link-Text
+        type: string
+        description: Optional, z.B. "Mehr erfahren"
+      - name: linkUrl
+        label: Link-Ziel
+        type: string
+        description: Optional, z.B. /kontakt/
+
   # Landing Page - Unified content for index page
   # Contains hero section, teaser, values cards, and about us section
   - name: landing-page
