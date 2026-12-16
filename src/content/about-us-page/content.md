@@ -1,6 +1,6 @@
 ---
 title: Über uns – Pilzzucht aus Leipzig-Leutzsch | shroom-mates
-description: "Emmi und Tim züchten Edelpilze in der Glasfabrik in Leipzig-Leutzsch und stellen Growkits und Pilztinkturen her. Für Privat und Gastronomie."
+description: "Emmi und Tim züchten Edelpilze in der Glasfabrik in Leipzig-Leutzsch und stellen Growkits her. Für Privat und Gastronomie."
 heroTitle: Über uns
 heroSubtitle: Die shroom-mates aus Leipzig
 images:
@@ -29,4 +29,4 @@ Bei uns könnt ihr sehen, wo und wie eure Pilze wachsen. Nur die besten schaffen
 
 ## Wo ihr uns findet
 
-Unsere Farm steckt in der Glasfabrik in Leipzig-Leutzsch. [Frische Pilze](/unsere-pilze/), [Growkits](/growkits/) und Tinkturen gibt's direkt bei uns. Wir beliefern auch [Restaurants und Gastronomiebetriebe](/gastronomie/) in Leipzig – [schreibt uns einfach](/kontakt/).
+Unsere Farm steckt in der Glasfabrik in Leipzig-Leutzsch. [Frische Pilze](/unsere-pilze/) und [Growkits](/growkits/) gibt's direkt bei uns. Wir beliefern auch [Restaurants und Gastronomiebetriebe](/gastronomie/) in Leipzig – [schreibt uns einfach](/kontakt/).
