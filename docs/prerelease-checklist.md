@@ -15,8 +15,10 @@ Behoben auf `audit/shop-hardening` (Details in den Commits). Offen, braucht Mens
 - [ ] Alte Admin-Exporte im Upload-Volume löschen (siehe `DEPLOYMENT.md`, Order exports).
 - [ ] Secret `DEPLOY_KNOWN_HOSTS` anlegen.
 - [ ] CMS (`/admin/`) auf eigene Subdomain legen (Trennung vom Shop).
-- [ ] Vor dem Launch Testbestellungen und Testkunden aus der Datenbank entfernen (Go-live nutzt die Staging-Volumes).
-- [ ] Getrockneter Pilz-Mix hat keinen Preis und Tippfehler im Text.
+- [ ] Vor dem Launch Testbestellungen und Testkunden aus der Datenbank entfernen (entfällt, wenn Produktion wie in `DEPLOYMENT.md` mit eigener Datenbank startet).
+- [ ] Getrockneter Pilz-Mix: Preis und Foto fehlen, bis dahin Entwurf.
+- [ ] **B** Reishi-Cordyceps Tinktur: Cordyceps militaris ist laut Novel-Food-Katalog der EU ein neuartiges Lebensmittel. Vor dem Verkauf mit der Lebensmittelaufsicht klären.
+- [ ] **B** Tinkturen: vollständige Zutatenliste, Mindesthaltbarkeit und Alkoholangabe auf der Produktseite prüfen lassen.
 
 ## 1. Zahlung & Checkout
 
@@ -27,7 +29,7 @@ Behoben auf `audit/shop-hardening` (Details in den Commits). Offen, braucht Mens
 - [ ] **B** „Manuelle Zahlung (Test)“: auf Staging bewusst an (`ALLOW_MANUAL_PAYMENT: 'true'` in `deploy-server.yml`). Für Produktion `false` (Compose-Default) und Zahlungsart aus der Region entfernen. Testbestellung #5 auf Staging stornieren.
 - [ ] **B** MwSt.: Pioppino wird mit 19 % berechnet. Sätze mit dem Steuerberater klären (frische Pilze, Growkits, Tinkturen, Versand), dann Steuerregeln in Medusa. AGB § Preise passend anpassen (oder Kleinunternehmer-Hinweis).
 - [x] Leerer Checkout und Zahlungs-Status-Seite klebten am linken Rand (fehlender `shop-page`-Container).
-- [ ] Bestellseite `/shop/order/<id>/` zeigt Name und Adresse jedem mit der URL. Entscheiden: so lassen (ID nicht erratbar) oder nur kurz nach Bestellung bzw. mit E-Mail-Abfrage.
+- [x] Bestellseite zeigt Name und Adresse nur in den ersten 24 Stunden (`backend/src/api/order-privacy.ts`).
 
 ## 2. Rechtstexte (`packages/ui/src/legal/`)
 
@@ -44,7 +46,7 @@ Alle vier Seiten zeigen den „Entwurf“-Banner, solange `<mark class="legal-op
 ## 3. Inhalte & Texte
 
 - [ ] **B** Tinkturen-Texte rechtlich prüfen (keine Health Claims, Commit `2f18a28`); ebenso „Vitalpilze“ (Startseite) und „Pilzextrakte“ (FAQ).
-- [ ] Produkttexte in Medusa: Wirkversprechen („maximale Bioverfügbarkeit“) und englische Stellen raus.
+- [x] Produkttexte in Medusa: Wirkversprechen („maximale Bioverfügbarkeit“) und englische Stellen raus.
 - [ ] **B** Lebensmittel-Pflichtangaben auf Produktseiten frischer Pilze/Tinkturen: Lagerung, MHD/Verbrauchshinweis, Herkunft, ggf. Zutaten und Alkoholgehalt (Tinkturen). Mit Lebensmittelrecht abgleichen, Felder in Medusa ergänzen.
 - [ ] FAQ: offener TODO-Kommentar „Umzug: Werksverkauf/Abholung/Termine in der Glasfabrik prüfen“ (`apps/web/src/content/faq-page/content.md`).
 - [ ] Produktnamen Website vs. Shop angleichen (TODO.md M12).
@@ -55,7 +57,7 @@ Alle vier Seiten zeigen den „Entwurf“-Banner, solange `<mark class="legal-op
 
 - [x] Produktbilder auf Staging: Einmal-Skript beim Deploy stellt alte Bild-Adressen auf `MEDUSA_BACKEND_URL` um.
 - [ ] Produktbilder sind Sammelfotos: alle Growkits teilen `growkits.jpg`, beide Tinkturen `tinkturen.jpeg` (Seed). Eigene Fotos je Produkt hochladen.
-- [ ] Tinkturen-Seite: „Reishi + Cordyceps“ nutzt das generische `mushrooms.jpg`, Alt-Text behauptet „Getrocknete Reishi-Pilze“. Richtiges Foto oder Alt-Text anpassen (TODO.md M14, auch Titel über Flaschenetikett).
+- [x] Tinkturen-Seite: „Reishi + Cordyceps“ nutzt das generische `mushrooms.jpg`, Alt-Text behauptet „Getrocknete Reishi-Pilze“. Richtiges Foto oder Alt-Text anpassen (TODO.md M14, auch Titel über Flaschenetikett).
 - [ ] Growkits-Seite „So funktioniert's“: 6 von 7 Schritten zeigen farbige Platzhalter-Kacheln mit Rasterpunkten, nur „Ernten“ hat ein Foto.
 - [ ] Startseite „Von der Spore bis zur Ernte“ (Intro: „In vier Bildern“): „Substrat mischen“ und „Ernten & kompostieren“ sind Platzhalter-Kacheln.
 
@@ -68,5 +70,5 @@ Alle vier Seiten zeigen den „Entwurf“-Banner, solange `<mark class="legal-op
 - [x] Frische Pilze (Lion's Mane, Pioppino, Black Pearl, White Pearl) sind Entwürfe, per Einmal-Skript beim Deploy.
 - [ ] Website-Link „auf Anfrage“ zum Kontaktformular.
 - [ ] Mobil-Ansicht, Performance, Security-Header auf Staging prüfen (Dogfood nicht getestet).
-- [ ] **B** Launch: `shop` nach `main` mergen, Produktions-Deploy einrichten (heute deployt `deploy-server.yml` nur Staging), Live-Domain, `ROBOTS_TAG` ohne noindex.
+- [ ] **B** Launch: `shop` nach `main` mergen, Produktions-Deploy einschalten (vorbereitet, `DEPLOYMENT.md`), Live-Domain, `ROBOTS_TAG` ohne noindex.
 - [ ] `/ueber-uns/` ist jetzt in der Navigation; TODO.md L2 abhaken.

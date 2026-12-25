@@ -763,7 +763,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
   logger.info("Seeding inventory levels...");
   const { data: inventoryItems } = await query.graph({
     entity: "inventory_item",
-    fields: ["id"],
+    fields: ["id", "sku"],
   });
 
   const { data: existingInventoryLevels } = await query.graph({
@@ -780,9 +780,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
 
   const inventoryLevels: CreateInventoryLevelInput[] = inventoryItems
     .filter((item: { id: string }) => !itemsWithLevel.has(item.id))
-    .map((inventoryItem: { id: string }) => ({
+    .map((inventoryItem: { id: string; sku?: string | null }) => ({
       location_id: stockLocation.id,
-      stocked_quantity: 100,
+      // Not shipped in winter: raise the stock in the admin in spring
+      stocked_quantity: inventoryItem.sku === "GROWKIT-ROSENSEITLING" ? 0 : 100,
       inventory_item_id: inventoryItem.id,
     }));
 
