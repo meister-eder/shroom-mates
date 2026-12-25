@@ -7,6 +7,6 @@ order: 3
 ---
 Der White Pearl ist unsere Lieblingsvariante des klassischen Austernpilzes (Pleurotus Ostreatus).
 
-Er ist sehr vielseitig einsetzbar und eignet sich zum Beispiel perfekt für Stir Frys. Wir bauen ihn ganzjährig an.  
+Er ist sehr vielseitig einsetzbar und passt zum Beispiel super in den Wok. Wir bauen ihn ganzjährig an.  
   
-Mit unserem Growkit könnt ihr ihn ganz leicht Zuhause züchten
+Mit unserem Growkit kannst du ihn ganz leicht zu Hause züchten.

@@ -76,6 +76,9 @@ const text = (v: unknown) =>
 const latinName = text(meta.latin_name) ?? text(product?.subtitle);
 const contents = text(meta.inhalt);
 const care = text(meta.pflege);
+const intake = text(meta.einnahme);
+// Harvest step per variety: a Lion's Mane has no caps to watch
+const harvest = text(meta.ernte);
 const hasAttributes = !!(
   material ||
   origin_country ||
@@ -207,7 +210,7 @@ import MatesLogo from "@shroom-mates/ui/MatesLogo.astro";
   wide
   title={title ?? "Produkt"}
   description={description ??
-    `${title} — jetzt im Shroom-Mates Shop bestellen.`}
+    `${title} im Shop der shroom-mates aus Leipzig.`}
   ogImage={images?.[0]?.url}
   type="product"
 >
@@ -263,12 +266,12 @@ import MatesLogo from "@shroom-mates/ui/MatesLogo.astro";
             <ul class="check-list" role="list">
               <li>
                 <Icon name="check" size={22} strokeWidth={2.6} />
-                Versand in {SHIPPING.standard.time.replace("Werktage", "Werktagen")}, ab {SHIPPING.standard.price}
+                Bei dir in {SHIPPING.standard.time.replace("Werktage", "Werktagen")}, Versand ab {SHIPPING.standard.price}
               </li>
               {isGrowkit && firstHarvest && idealTemp && (
                 <li>
                   <Icon name="check" size={22} strokeWidth={2.6} />
-                  Erste Ernte {firstHarvest}, ideal {idealTemp}
+                  Erste Ernte {firstHarvest}, wächst bei {idealTemp}
                 </li>
               )}
               <li>
@@ -294,6 +297,12 @@ import MatesLogo from "@shroom-mates/ui/MatesLogo.astro";
                 <details class="acc" id="pflege" open={!contents}>
                   <summary>Pflege-Tipps</summary>
                   <p>{care}</p>
+                </details>
+              )}
+              {intake && (
+                <details class="acc" id="einnahme" open>
+                  <summary>So nimmst du sie</summary>
+                  <p>{intake}</p>
                 </details>
               )}
               {hasAttributes && (
@@ -332,7 +341,7 @@ import MatesLogo from "@shroom-mates/ui/MatesLogo.astro";
                   <li class="how-card">
                     <p class="how-card__num">{String(i + 1).padStart(2, "0")}</p>
                     <h3>{step.title}</h3>
-                    <p>{step.text}</p>
+                    <p>{(step.title === "Ernten" && harvest) || step.text}</p>
                   </li>
                 ))}
                 <li class="how-card how-card--link">

@@ -21,7 +21,7 @@ faqs:
   - question: "Liefert ihr frische Pilze an Restaurants und Gastronomie in Leipzig?"
     answer: "Ja! Wir beliefern Restaurants, Cafés und andere Gastronomiebetriebe in Leipzig und Umgebung regelmäßig mit frischen Edelpilzen. Mengen und Sorten stimmen wir individuell ab. Schreib uns an hey@shroom-mates.de für ein Angebot. Growkits und Tinkturen verschicken wir außerdem per Post."
   - question: "Was ist ein Growkit und wie funktioniert Pilze selber züchten?"
-    answer: "Ein Growkit ist ein fertiges Pilzzuchtset für Zuhause. Im Kit steckt fertig besiedeltes Substrat, du musst es nur regelmäßig besprühen und an einen hellen Platz ohne direkte Sonne stellen. Nach 1-2 Wochen kannst du ernten. Die genaue Anleitung findest du auf unserer <a href='/growkits'>Growkits-Seite</a>."
+    answer: "Ein Growkit ist ein fertiges Pilzzuchtset für Zuhause. Im Kit steckt fertig besiedeltes Substrat, du musst es nur regelmäßig besprühen und an einen hellen Platz ohne direkte Sonne stellen. Nach 1-2 Wochen kannst du ernten, beim Lion's Mane dauert es eher 2-3. Die genaue Anleitung findest du auf unserer <a href='/growkits'>Growkits-Seite</a>."
   - question: "Kann ich Growkits in Leipzig abholen?"
     answer: "Ja, du kannst dein Growkit direkt bei uns in der Glasfabrik (Franz-Flemming-Straße 25, 04179 Leipzig-Leutzsch) abholen. Schreib uns vorher kurz an hey@shroom-mates.de, damit wir eins für dich bereitstellen."
   - question: "Was sind Pilztinkturen und Pilzextrakte?"

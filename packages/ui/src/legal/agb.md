@@ -16,11 +16,11 @@ Stand: <mark class="legal-open">offen: Datum</mark>
 
 (2) Der Bestellvorgang umfasst folgende technische Schritte:
 
-1. Sie legen Produkte über die Schaltfläche „In den Warenkorb“ in den Warenkorb.
+1. Sie legen Produkte über die Schaltfläche „Rein ins Körbchen“ in den Warenkorb („Pilzkorb“).
 2. Im Checkout geben Sie Ihre Kontaktdaten (Name, E-Mail-Adresse) sowie Ihre Lieferadresse ein.
 3. Sie wählen die Versandart (Standard oder Express).
 4. Sie wählen die Zahlungsart und geben Ihre Zahlungsdaten im Zahlungsformular unseres Zahlungsdienstleisters SumUp ein.
-5. Vor Abschluss der Bestellung sehen Sie eine Übersicht mit den bestellten Produkten, Preisen, Versandkosten und dem Gesamtbetrag. Sie können Ihre Eingaben bis zum Absenden jederzeit über die Schaltflächen „Bearbeiten“ und durch Anpassung im Warenkorb korrigieren.
+5. Vor Abschluss der Bestellung sehen Sie eine Übersicht mit den bestellten Produkten, Preisen, Versandkosten und dem Gesamtbetrag. Sie können Ihre Eingaben bis zum Absenden jederzeit über die Schaltflächen „Ändern“ und durch Anpassung im Warenkorb korrigieren.
 6. Mit Klick auf die Schaltfläche „Zahlungspflichtig bestellen“ geben Sie ein verbindliches Angebot zum Kauf der im Warenkorb befindlichen Waren ab; gleichzeitig wird die Zahlung (ggf. nach Authentifizierung bei Ihrer Bank, „3-D Secure“) ausgelöst.
 
 (3) Nach erfolgreicher Zahlung zeigen wir Ihnen eine Bestätigungsseite und senden Ihnen unverzüglich eine Bestellbestätigung per E-Mail. Mit dieser Bestellbestätigung nehmen wir Ihr Angebot an; der Vertrag kommt mit Zugang dieser E-Mail zustande. Schlägt die Zahlung fehl, kommt kein Vertrag zustande.

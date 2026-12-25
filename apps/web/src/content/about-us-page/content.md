@@ -40,8 +40,8 @@ where:
   visitButton: "Besuch anmelden"
   imageAlt: "Rosenseitling-Büschel aus unserer Farm"
 whoWeAre:
-  - "Wir sind Emmi und Tim – die shroom-mates. Angefangen haben wir mit ein paar Austernpilzen in der Küche. Inzwischen haben wir eine eigene Farm in der Glasfabrik, wo wir verschiedene Edelpilze züchten."
-  - "Austernpilze, Pioppinos, Lion's Mane. Jede Sorte hat ihre eigenen Ansprüche, und genau das macht es spannend."
+  - "Wir sind Emmi und Tim, die shroom-mates. Angefangen haben wir mit ein paar Austernpilzen in der Küche. Inzwischen haben wir eine eigene Farm in der Glasfabrik, wo wir verschiedene Edelpilze züchten."
+  - "Austernpilze, Pioppinos, Lion's Mane. Jede Sorte will etwas anderes, deshalb wird uns nicht langweilig."
 howWeWork:
   - "Wir arbeiten mit Bio-Rohstoffen aus der Region und stimmen das Substrat auf die jeweilige Pilzsorte ab."
   - "Substrat mischen, beimpfen, ernten: alles machen wir selbst. So haben wir jeden Schritt in der Hand."
@@ -49,5 +49,5 @@ howWeWork:
 valuesIntro:
   - "Bei uns könnt ihr sehen, wo und wie eure Pilze wachsen. Nur die besten schaffen es in den Verkauf. Wir arbeiten im geschlossenen Kreislauf. Alles passiert hier in Leutzsch, vom Substrat bis zur Ernte. Kurze Wege, kein Zwischenhändler."
 whereText:
-  - 'Unsere Farm steckt in der Glasfabrik in Leipzig. <a href="/unsere-pilze/">Frische Pilze</a>, <a href="/growkits/">Growkits</a> und <a href="/tinkturen/">Tinkturen</a> gibt''s direkt bei uns. Wir beliefern auch <a href="/gastronomie/">Restaurants und Gastronomiebetriebe</a> in Leipzig – <a href="/kontakt/">schreibt uns einfach</a>.'
+  - 'Unsere Farm steckt in der Glasfabrik in Leipzig. <a href="/unsere-pilze/">Frische Pilze</a>, <a href="/growkits/">Growkits</a> und <a href="/tinkturen/">Tinkturen</a> gibt''s direkt bei uns. Wir beliefern auch <a href="/gastronomie/">Restaurants und Gastronomiebetriebe</a> in Leipzig. <a href="/kontakt/">Schreibt uns einfach</a>.'
 ---

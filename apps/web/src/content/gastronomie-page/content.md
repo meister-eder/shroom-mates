@@ -27,7 +27,7 @@ sorten:
     image: "../../assets/images/fotos/lions-mane-makro.jpg"
     imageAlt: "Lion's Mane in Nahaufnahme"
   - title: "Pioppino"
-    description: "Knackige Stiele, nussiges Aroma. Der Südliche Schüppling passt gut zu Pasta, Risotto und asiatischen Gerichten."
+    description: "Knackige Stiele, nussiges Aroma. Der Südliche Ackerling passt gut zu Pasta, Risotto und asiatischen Gerichten."
     image: "../../assets/images/fotos/pioppino.jpg"
     imageAlt: "Pioppino-Büschel"
   - title: "Saisonsorten"
@@ -36,7 +36,7 @@ sorten:
     imageAlt: "Black Pearl, eine Saisonsorte"
 vorteileTitle: "Warum shroom-mates?"
 vorteile:
-  - "<strong>Ultrakurze Lieferwege</strong>: von unserer Farm in Leutzsch direkt in deine Küche"
+  - "<strong>Kurze Lieferwege</strong>: von unserer Farm in Leutzsch direkt in deine Küche"
   - "<strong>Richtig frisch</strong>: Ernte am Tag der Lieferung oder am Vortag"
   - "<strong>Flexible Mengen</strong>: von kleinen Portionen bis zur regelmäßigen Großbestellung"
   - "<strong>Transparente Herkunft</strong>: du kannst jederzeit in unserer Farm vorbeischauen"

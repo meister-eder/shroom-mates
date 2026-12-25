@@ -17,6 +17,8 @@
  * After first run, check which SumUp provider IDs are registered via
  * GET /admin/payment-providers and add them to the region in Medusa Admin.
  *
+ * PRODUCT TEXTS live in src/lib/product-texts.ts.
+ *
  * IDEMPOTENCY: This script is safe to re-run — it checks for existing data
  * before creating new records.
  */
@@ -49,6 +51,7 @@ import {
   updateStoresWorkflow,
 } from "@medusajs/medusa/core-flows";
 import type { ApiKeyDTO } from "@medusajs/framework/types";
+import { PRODUCT_TEXTS } from "../lib/product-texts";
 
 const updateStoreCurrencies = createWorkflow(
   "update-store-currencies",
@@ -504,10 +507,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
   const productsToSeed = [
     // ── Frische Pilze ──────────────────────────────────────────────────────────
     {
-      title: "Lion's Mane",
+      ...PRODUCT_TEXTS["lions-mane"],
       handle: "lions-mane",
-      description:
-        "Hericium erinaceus — der Löwenmähnen-Pilz aus Leipzig. Frisch geerntet, mit feinem Meeresfrüchte-Aroma. Ideal zum Braten oder als Fleischersatz.",
       category_ids: [getCategoryId("frische-pilze")!],
       // Fresh mushrooms are sold on request only, not through the web shop
       status: ProductStatus.DRAFT,
@@ -543,10 +544,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
       sales_channels: [{ id: defaultSalesChannel[0].id }],
     },
     {
-      title: "Pioppino",
+      ...PRODUCT_TEXTS["pioppino"],
       handle: "pioppino",
-      description:
-        "Cyclocybe aegerita — der Pappel-Schüppling aus Leipzig. Kräftiger Geschmack mit fester Textur. Toll in Suppen, Saucen und Risotto.",
       category_ids: [getCategoryId("frische-pilze")!],
       // Fresh mushrooms are sold on request only, not through the web shop
       status: ProductStatus.DRAFT,
@@ -574,10 +573,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
       sales_channels: [{ id: defaultSalesChannel[0].id }],
     },
     {
-      title: "Black Pearl Auster",
+      ...PRODUCT_TEXTS["black-pearl-auster"],
       handle: "black-pearl-auster",
-      description:
-        "Pleurotus ostreatus var. — dunkelbraune Austernpilze mit mildem, nussigem Aroma. Frisch aus unserem Leipziger Anbau.",
       category_ids: [getCategoryId("frische-pilze")!],
       // Fresh mushrooms are sold on request only, not through the web shop
       status: ProductStatus.DRAFT,
@@ -605,10 +602,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
       sales_channels: [{ id: defaultSalesChannel[0].id }],
     },
     {
-      title: "White Pearl Auster",
+      ...PRODUCT_TEXTS["white-pearl-auster"],
       handle: "white-pearl-auster",
-      description:
-        "Pleurotus ostreatus — hell-cremefarbene Austernpilze mit zartem Geschmack. Vielseitig einsetzbar und ideal für Einsteiger.",
       category_ids: [getCategoryId("frische-pilze")!],
       // Fresh mushrooms are sold on request only, not through the web shop
       status: ProductStatus.DRAFT,
@@ -637,15 +632,15 @@ export default async function seedDemoData({ container }: ExecArgs) {
     },
     // ── Growkits ───────────────────────────────────────────────────────────────
     {
-      title: "Lion's Mane Growkit",
+      ...PRODUCT_TEXTS["lions-mane-growkit"],
       handle: "lions-mane-growkit",
-      description:
-        "Züchte deinen eigenen Lion's Mane zu Hause! Unser Growkit enthält fertig beimpftes Substrat und ist bereit zur Ernte — auch für Anfänger geeignet. Erwarte 1–2 Ernten à 150–300 g.",
-      metadata: { erste_ernte: "nach bis zu 3 Wochen", temperatur: "16–20 °C" },
       category_ids: [getCategoryId("growkits")!],
       status: ProductStatus.PUBLISHED,
       shipping_profile_id: shippingProfile.id,
-      images: [{ url: seedImageUrl("growkits.jpg") }],
+      images: [
+        { url: seedImageUrl("lions_mane.jpg") },
+        { url: seedImageUrl("growkits.jpg") },
+      ],
       options: [{ title: "Größe", values: ["Standard"] }],
       variants: [
         {
@@ -660,20 +655,43 @@ export default async function seedDemoData({ container }: ExecArgs) {
       sales_channels: [{ id: defaultSalesChannel[0].id }],
     },
     {
-      title: "Austernseitlinge Growkit",
-      handle: "austernseitlinge-growkit",
-      description:
-        "Züchte deine eigenen Austernpilze! Dieses Growkit mit vorbereitetem Substrat eignet sich perfekt als Einstieg in die Heimzucht. Mehrere Ernten möglich.",
-      metadata: { erste_ernte: "nach 3–10 Tagen", temperatur: "12–24 °C" },
+      ...PRODUCT_TEXTS["white-pearl-growkit"],
+      handle: "white-pearl-growkit",
       category_ids: [getCategoryId("growkits")!],
       status: ProductStatus.PUBLISHED,
       shipping_profile_id: shippingProfile.id,
-      images: [{ url: seedImageUrl("growkits.jpg") }],
+      images: [
+        { url: seedImageUrl("white_pearl.jpg") },
+        { url: seedImageUrl("growkits.jpg") },
+      ],
       options: [{ title: "Größe", values: ["Standard"] }],
       variants: [
         {
           title: "Standard",
-          sku: "GROWKIT-AUSTERN",
+          sku: "GROWKIT-WHITE-PEARL",
+          options: { Größe: "Standard" },
+          prices: [
+            { amount: 14.95, currency_code: "eur", is_tax_inclusive: true },
+          ],
+        },
+      ],
+      sales_channels: [{ id: defaultSalesChannel[0].id }],
+    },
+    {
+      ...PRODUCT_TEXTS["rosenseitling-growkit"],
+      handle: "rosenseitling-growkit",
+      category_ids: [getCategoryId("growkits")!],
+      status: ProductStatus.PUBLISHED,
+      shipping_profile_id: shippingProfile.id,
+      images: [
+        { url: seedImageUrl("rosenseitling.jpg") },
+        { url: seedImageUrl("growkits.jpg") },
+      ],
+      options: [{ title: "Größe", values: ["Standard"] }],
+      variants: [
+        {
+          title: "Standard",
+          sku: "GROWKIT-ROSENSEITLING",
           options: { Größe: "Standard" },
           prices: [
             { amount: 14.95, currency_code: "eur", is_tax_inclusive: true },
@@ -684,14 +702,15 @@ export default async function seedDemoData({ container }: ExecArgs) {
     },
     // ── Tinkturen ──────────────────────────────────────────────────────────────
     {
-      title: "Lion's Mane Tinktur 50ml",
+      ...PRODUCT_TEXTS["lions-mane-tinktur"],
       handle: "lions-mane-tinktur",
-      description:
-        "Hochdosierter Doppelextrakt aus frischen Lion's Mane Pilzen. Hot-water und alkohol-extrahiert für maximale Bioverfügbarkeit der Betaglukane und Hericenone. 50 ml, ca. 50 Portionen.",
       category_ids: [getCategoryId("tinkturen")!],
       status: ProductStatus.PUBLISHED,
       shipping_profile_id: shippingProfile.id,
-      images: [{ url: seedImageUrl("tinkturen.jpeg") }],
+      images: [
+        { url: seedImageUrl("tinktur-lions-mane.jpg") },
+        { url: seedImageUrl("tinkturen.jpeg") },
+      ],
       options: [{ title: "Größe", values: ["50ml"] }],
       variants: [
         {
@@ -706,14 +725,15 @@ export default async function seedDemoData({ container }: ExecArgs) {
       sales_channels: [{ id: defaultSalesChannel[0].id }],
     },
     {
-      title: "Reishi-Cordyceps Tinktur 50ml",
+      ...PRODUCT_TEXTS["reishi-cordyceps-tinktur"],
       handle: "reishi-cordyceps-tinktur",
-      description:
-        "Kraftvolle Kombination aus Reishi und Cordyceps in einem 50ml Doppelextrakt. Frische Pilze, heißwasser- und alkohol-extrahiert für optimale Wirkung. Ca. 50 Portionen pro Flasche.",
       category_ids: [getCategoryId("tinkturen")!],
       status: ProductStatus.PUBLISHED,
       shipping_profile_id: shippingProfile.id,
-      images: [{ url: seedImageUrl("tinkturen.jpeg") }],
+      images: [
+        { url: seedImageUrl("tinktur-reishi-cordyceps.jpg") },
+        { url: seedImageUrl("tinkturen.jpeg") },
+      ],
       options: [{ title: "Größe", values: ["50ml"] }],
       variants: [
         {

@@ -47,7 +47,8 @@ Wird im Code direkt etwas am Design geändert (Farbe, Abstand, Komponente), das 
 
 ## Bewusst abweichend (Stand 2026-12-25)
 
-- Produktseite: zweite Statuspille aus dem Board fehlt (kein Datenfeld im Produkt); „So einfach geht's“-Schritte generisch statt sortenspezifisch; Band und „Passt dazu“ auch mobil sichtbar.
-- Kasse: Adressfelder um Land, Bundesland, Firma, Telefon erweitert; SumUp-Widget statt Board-Platzhalter.
+- Produktseite: zweite Statuspille aus dem Board fehlt (kein Datenfeld im Produkt); „So einfach geht's“: nur der Ernteschritt ist sortenspezifisch (Metadatum `ernte`); Band und „Passt dazu“ auch mobil sichtbar.
+- Kasse: Adressfelder um Land, Firma, Telefon erweitert; SumUp-Widget statt Board-Platzhalter.
 - Kontrast (WCAG AA, Dezember 2026): aktiver Filter-Chip und Karte „Ganze Anleitung“ sind ink statt orange (cream auf orange nur 3,3:1), Fokusrahmen im Shop ink, `stone`-Flächen mit Text nutzen `lilac-deep`. Im Design System nachziehen.
+- Growkit-Anleitung: Schritte ohne Foto haben einen schmalen Farbstreifen statt der großen Punktfläche. Startseite: Hauptknopf führt in den Shop.
 - Für Warenkorb, Kasse und Bestätigung mobil sowie `checkout/complete` gibt es keine Boards.

@@ -152,7 +152,7 @@ export const AddressFields = ({
         </div>
       </div>
 
-      {/* Row 4: Country / State */}
+      {/* Row 4: Country */}
       <div className="form-grid form-grid--2">
         <div className={FIELD}>
           <label htmlFor={`${prefix}-country`}>Land *</label>
@@ -179,17 +179,6 @@ export const AddressFields = ({
               {errors.country.message}
             </p>
           )}
-        </div>
-        <div className={FIELD}>
-          <label htmlFor={`${prefix}-province`}>
-            Bundesland <span className="field-note">(optional)</span>
-          </label>
-          <input
-            id={`${prefix}-province`}
-            type="text"
-            autoComplete={`${prefix} address-level1`}
-            {...register(f("province"))}
-          />
         </div>
       </div>
 

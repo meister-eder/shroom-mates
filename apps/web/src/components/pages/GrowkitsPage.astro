@@ -261,6 +261,15 @@ const growkits = Astro.props.growkits
         panels.forEach((p) => {
           p.hidden = p.dataset.kitPanel !== key;
         });
+        // On phones the details open far below the tapped card
+        const panel = root.querySelector<HTMLElement>(".kit-panel:not([hidden])");
+        if (panel && panel.getBoundingClientRect().top > innerHeight * 0.75) {
+          const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+          panel.scrollIntoView({
+            behavior: calm ? "auto" : "smooth",
+            block: "start",
+          });
+        }
       });
     });
   }
@@ -390,6 +399,7 @@ const growkits = Astro.props.growkits
 
   /* Detailfeld */
   .kit-panel {
+    scroll-margin-top: 110px;
     display: flex;
     flex-wrap: wrap;
     gap: 40px;
@@ -535,7 +545,9 @@ const growkits = Astro.props.growkits
     border-bottom: 3px solid var(--color-ink);
   }
 
+  /* No photo yet: a coloured strip instead of an empty picture */
   .step__placeholder {
+    height: 32px !important;
     background:
       radial-gradient(rgba(28, 26, 51, 0.13) 1.4px, transparent 1.5px) 0 0 / 12px 12px,
       var(--ph);

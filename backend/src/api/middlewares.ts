@@ -6,6 +6,7 @@ import {
   validateAndTransformBody,
 } from "@medusajs/framework/http";
 import { authRateLimit } from "./auth-rate-limit";
+import { hideOldOrderDetails } from "./order-privacy";
 import { MANUAL_PROVIDER_ID, manualPaymentAllowed } from "../lib/payment";
 import { withdrawalRateLimit } from "./store/withdrawals/rate-limit";
 import { CreateWithdrawalSchema } from "./store/withdrawals/validators";
@@ -44,6 +45,11 @@ export default defineMiddlewares({
       matcher: "/store/withdrawals",
       method: "POST",
       middlewares: [validateAndTransformBody(CreateWithdrawalSchema), withdrawalRateLimit],
+    },
+    {
+      matcher: "/store/orders/:id",
+      method: "GET",
+      middlewares: [hideOldOrderDetails],
     },
     {
       matcher: "/store/payment-providers",

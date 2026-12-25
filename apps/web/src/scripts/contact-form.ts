@@ -2,7 +2,7 @@ const form = document.getElementById("form") as HTMLFormElement | null;
 const result = document.getElementById("result");
 
 const ERROR_MESSAGE =
-  "Ups, das hat nicht geklappt. Deine Nachricht ist noch im Formular – versuch es gleich nochmal oder schreib uns an hey@shroom-mates.de.";
+  "Ups, das hat nicht geklappt. Deine Nachricht ist noch im Formular. Versuch es gleich nochmal oder schreib uns an hey@shroom-mates.de.";
 
 if (form && result) {
   // Themen-Chips: echte <button aria-pressed>, genau ein Thema (oder keins).
