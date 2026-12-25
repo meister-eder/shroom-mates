@@ -2,7 +2,7 @@ import { track } from "@lib/analytics";
 import {
   COMPLETE_URL,
   getCheckoutCartId,
-  isMarkedPaid,
+  paidSessionId,
 } from "@lib/checkout/checkout-cart";
 import { livePaymentSession } from "@lib/checkout/payment-session";
 import { $cart, $cartLoadFailed, $isCartLoading } from "@lib/stores/cart-state";
@@ -104,7 +104,8 @@ export const CheckoutPage = ({
   // Already paid, or completed by the webhook while this page was closed: the
   // completion page finds the order. Paying is not offered again.
   const mustComplete = cart
-    ? isMarkedPaid(cart.id)
+    ? !!livePaymentSession(cart) &&
+      livePaymentSession(cart)?.id === paidSessionId()
     : !isCartLoading && !loadFailed && !!getCheckoutCartId();
   useEffect(() => {
     if (mustComplete) window.location.replace(COMPLETE_URL);

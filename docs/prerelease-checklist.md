@@ -12,9 +12,9 @@ Behoben auf `audit/shop-hardening` (Details in den Commits). Offen, braucht Mens
 - [ ] **B** `medusa-payment-sumup` 0.2.2 auf npm veröffentlichen, dann im Backend statt des Git-Commits pinnen.
 - [ ] **B** SumUp-Testzahlung auf Staging inkl. 3-D Secure (Karte 4200 0000 0000 0042) und danach eine Erstattung im Admin.
 - [ ] **B** Backups: Cron laut `DEPLOYMENT.md` einrichten, Kopie außerhalb des Servers, eine Wiederherstellung testen.
-- [ ] `private-*`-Exporte im Upload-Volume suchen und löschen.
+- [ ] Alte Admin-Exporte im Upload-Volume löschen (siehe `DEPLOYMENT.md`, Order exports).
 - [ ] Secret `DEPLOY_KNOWN_HOSTS` anlegen.
-- [ ] CMS (`/admin/`) auf eigene Subdomain: der GitHub-Token liegt sonst im Browser-Speicher der Shop-Domain.
+- [ ] CMS (`/admin/`) auf eigene Subdomain legen (Trennung vom Shop).
 - [ ] Vor dem Launch Testbestellungen und Testkunden aus der Datenbank entfernen (Go-live nutzt die Staging-Volumes).
 - [ ] Getrockneter Pilz-Mix hat keinen Preis; Kategorie `food` vs. `frische-pilze`: sollen frische Pilze online kaufbar sein?
 

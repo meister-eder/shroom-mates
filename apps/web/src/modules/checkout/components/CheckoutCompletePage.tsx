@@ -2,7 +2,7 @@ import {
   clearPaidMark,
   forgetCheckoutCart,
   getCheckoutCartId,
-  isMarkedPaid,
+  paidSessionId,
 } from "@lib/checkout/checkout-cart";
 import {
   type CompleteOrderResult,
@@ -16,6 +16,8 @@ type State =
   | "not_found"
   /** SumUp confirms that nothing was paid. */
   | "declined"
+  /** The order failed and Medusa returned the money. */
+  | "refunded"
   /** Not paid yet: still being confirmed, or the customer turned back. */
   | "open"
   /** Paid or possibly paid, but no order yet. */
@@ -53,8 +55,9 @@ export const CheckoutCompletePage = () => {
         window.location.replace(`/shop/order/${result.order.id}/`);
         return;
       }
-      setState(toState(result, isMarkedPaid(cartId)));
-      if (result.type === "declined") clearPaidMark();
+      setState(toState(result, !!paidSessionId()));
+      if (result.type === "declined" || result.type === "refunded")
+        clearPaidMark();
       if (result.type === "not_found") forgetCheckoutCart();
     });
 
@@ -121,6 +124,20 @@ export const CheckoutCompletePage = () => {
           </p>
           <a href="/shop/checkout/?step=payment" className="btn btn--primary">
             Zurück zur Kasse
+          </a>
+        </Shell>
+      );
+
+    case "refunded":
+      return (
+        <Shell title="Bestellung hat nicht geklappt">
+          <p className="shop-notice-text">
+            Vielleicht war ein Artikel gerade ausverkauft. Deine Zahlung haben
+            wir automatisch erstattet, je nach Bank dauert das ein paar Tage.
+            Dein Pilzkorb ist noch da, du kannst neu bestellen.
+          </p>
+          <a href="/shop/cart/" className="btn btn--primary">
+            Zum Pilzkorb
           </a>
         </Shell>
       );

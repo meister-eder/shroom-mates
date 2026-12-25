@@ -177,7 +177,7 @@ docker image prune -f && docker builder prune -f   # free disk space
 
 ### Backups
 
-Cron (as root, once per server):
+Cron (as **root**, once per server; `/var/backups` is not writable for `deploy`):
 
 ```
 0 3 * * * /opt/shroom-mates/scripts/backup-postgres.sh >> /var/log/shroom-backup.log 2>&1

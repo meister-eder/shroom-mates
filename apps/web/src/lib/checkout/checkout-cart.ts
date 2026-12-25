@@ -5,8 +5,8 @@
  * shopping cart: a cart nobody paid for must never be completed.
  */
 const CHECKOUT_CART_ID_KEY = "checkout_cart_id";
-/** Set once SumUp reported success: this cart must not be paid again. */
-const PAID_CART_ID_KEY = "checkout_paid_cart_id";
+/** Payment session SumUp reported success for: it must not be paid again. */
+const PAID_SESSION_ID_KEY = "checkout_paid_session_id";
 
 export const COMPLETE_URL = "/shop/checkout/complete/";
 
@@ -16,14 +16,14 @@ export const getCheckoutCartId = (): string | null =>
 export const rememberCheckoutCart = (cartId: string): void =>
   localStorage.setItem(CHECKOUT_CART_ID_KEY, cartId);
 
-export const isMarkedPaid = (cartId: string): boolean =>
-  localStorage.getItem(PAID_CART_ID_KEY) === cartId;
+export const paidSessionId = (): string | null =>
+  localStorage.getItem(PAID_SESSION_ID_KEY);
 
-export const markPaid = (cartId: string): void =>
-  localStorage.setItem(PAID_CART_ID_KEY, cartId);
+export const markPaid = (sessionId: string): void =>
+  localStorage.setItem(PAID_SESSION_ID_KEY, sessionId);
 
 export const clearPaidMark = (): void =>
-  localStorage.removeItem(PAID_CART_ID_KEY);
+  localStorage.removeItem(PAID_SESSION_ID_KEY);
 
 export function forgetCheckoutCart(): void {
   localStorage.removeItem(CHECKOUT_CART_ID_KEY);

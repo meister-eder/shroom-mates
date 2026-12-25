@@ -2,7 +2,7 @@ import { StoreApiError, storeApi } from "@lib/store-api";
 import { CART_FIELDS } from "@lib/stores/cart";
 import { forgetCart, getCartId } from "@lib/stores/cart-state";
 import type { StoreOrder } from "@medusajs/types";
-import { forgetCheckoutCart } from "./checkout-cart";
+import { forgetCheckoutCart, paidSessionId } from "./checkout-cart";
 import { livePaymentSession } from "./payment-session";
 
 export type CompleteOrderResult =
@@ -11,6 +11,8 @@ export type CompleteOrderResult =
   | { type: "declined" }
   /** SumUp says nothing has been paid (yet), but the checkout is still open. */
   | { type: "open" }
+  /** Paid, but the order failed (e.g. sold out) and the money went back. */
+  | { type: "refunded" }
   /** The payment may have gone through, but there is no order (yet). */
   | { type: "unclear" }
   | { type: "not_found" };
@@ -57,7 +59,8 @@ export async function completeOrder(
 
     if (status === 400) {
       const payment = await paymentState(cartId, error as StoreApiError);
-      if (payment === "declined") return { type: "declined" };
+      if (payment === "declined" || payment === "refunded")
+        return { type: payment };
       if (payment === "open") {
         if (opens >= openRetries) return { type: "open" };
         opens++;
@@ -79,14 +82,18 @@ export async function completeOrder(
 async function paymentState(
   cartId: string,
   error: StoreApiError,
-): Promise<"declined" | "open" | "completed" | "unclear"> {
+): Promise<"declined" | "refunded" | "open" | "completed" | "unclear"> {
   try {
     const { cart } = await storeApi.cart.retrieve(cartId, {
       fields: CART_FIELDS,
     });
     if (cart.completed_at) return "completed";
+    const live = livePaymentSession(cart);
+    // Medusa only replaces a paid session after refunding it.
+    const paid = paidSessionId();
+    if (paid && live?.id !== paid) return "refunded";
     // A failed attempt stores the provider's status on the session.
-    if (!livePaymentSession(cart)) return "declined";
+    if (!live) return "declined";
   } catch {
     return "unclear";
   }

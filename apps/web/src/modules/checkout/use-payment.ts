@@ -123,7 +123,7 @@ export function usePayment(cart: StoreCart, active: boolean) {
         setState({ phase: "processing", error: "" });
         break;
       case "success":
-        markPaid(cart.id);
+        if (session) markPaid(session.id);
         leaveForCompletion();
         break;
       case "error":

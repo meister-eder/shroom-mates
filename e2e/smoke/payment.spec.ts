@@ -127,6 +127,32 @@ test("Erfolg, aber Abschluss scheitert: keine zweite Zahlung, erneut prüfen", a
   await expect(page).toHaveURL(/\/shop\/order\/order_/);
 });
 
+test("Bezahlt, ausverkauft, erstattet: Hinweis und neue Zahlung möglich", async ({
+  page,
+}) => {
+  const cartId = await openPayment(page);
+  await page.route(COMPLETE, (route) =>
+    reject(route, 400, "Not enough stock available for item"),
+  );
+  // Medusa ersetzt die Zahlungssitzung nach der automatischen Erstattung.
+  const { cart } = await (
+    await page.request.get(`${MOCK}/store/carts/${cartId}`)
+  ).json();
+  await page.request.post(
+    `${MOCK}/store/payment-collections/${cart.payment_collection.id}/payment-sessions`,
+    { data: { provider_id: "pp_sumup_sumup" } },
+  );
+  await sumup(page, "success");
+  await expect(
+    page.getByRole("heading", { name: "Bestellung hat nicht geklappt" }),
+  ).toBeVisible();
+  await expect(page.locator("main")).toContainText("automatisch erstattet");
+
+  await page.goto(PAY);
+  await expect(orderButton(page)).toBeVisible();
+  await expect(page).toHaveURL(PAY);
+});
+
 test("Ablehnung: erst prüfen, dann neuer Checkout", async ({ page }) => {
   await openPayment(page);
   const first = await checkoutId(page);
