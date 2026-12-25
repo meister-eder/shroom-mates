@@ -4,16 +4,16 @@
 import { Image } from "astro:assets";
 import markttisch from "@assets/emmi-glasfabrik-markttisch.jpg";
 import growkits from "@assets/hero-growkits.jpg";
-import lionsMane from "@assets/lions-mane-makro.webp";
 import schneidebrett from "@assets/schneidebrett.jpg";
 import WaveDivider from "@shroom-mates/ui/WaveDivider.astro";
+import lionsMane from "../../../assets/images/photo_5323464934236556928_y.jpg";
 
 const news = [
   {
     title: "Lieber frische Pilze? Unsere Sorten",
     href: "/unsere-pilze/",
     img: lionsMane,
-    alt: "Lion's Mane in Nahaufnahme",
+    alt: "Hand hält einen großen Lion's Mane",
   },
   {
     title: "So klappt die erste Ernte",
@@ -52,7 +52,7 @@ const news = [
   <WaveDivider color="var(--color-paper)" />
   <section class="news" aria-labelledby="news-title">
     <div class="news__inner">
-      <h2 id="news-title" class="news__title">news</h2>
+      <h2 id="news-title" class="news__title">Mehr von uns</h2>
       <ul class="news__grid" role="list">
         {
           news.map((n) => (
@@ -161,7 +161,8 @@ const news = [
     font-size: clamp(48px, 7vw, 104px);
     line-height: 0.85;
     letter-spacing: -0.02em;
-    color: var(--color-accent);
+    /* orange has only 2.8:1 on lilac-deep */
+    color: var(--color-ink);
   }
 
   .news__grid {

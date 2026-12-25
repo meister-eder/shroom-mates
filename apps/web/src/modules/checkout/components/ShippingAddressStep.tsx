@@ -194,7 +194,7 @@ export const ShippingAddressStep = ({
       phone: "",
       billingSameAsShipping: true,
       shipping: { ...EMPTY_ADDRESS, country: defaultCountry },
-      billing: { ...EMPTY_ADDRESS },
+      billing: { ...EMPTY_ADDRESS, country: defaultCountry },
     },
   });
 

@@ -5,7 +5,7 @@
  */
 
 export const colors = {
-  accent: "#ff4908",
+  accent: "#f24100",
   accentLight: "#ff9c7e",
   accentDark: "#bf2300",
   text: "#1c1a33",

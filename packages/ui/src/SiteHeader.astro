@@ -106,10 +106,10 @@ const tickerGroups = ticker?.length ? [0, 1, 2, 3] : [];
         items.map((item) => {
           const isKontakt = item.key === "kontakt";
           return (
-            <li>
+            <li class:list={{ "nav-links__menu-only": item.key === "faq" }}>
               <a
                 href={item.href}
-                class:list={["nav-pill", { "nav-pill--accent": isKontakt && kontaktAccent }]}
+                class:list={["nav-pill", { "nav-pill--shop": item.key === "shop", "nav-pill--accent": isKontakt && kontaktAccent }]}
                 aria-current={current === item.key ? "page" : undefined}
               >
                 {item.label}
@@ -255,6 +255,18 @@ const tickerGroups = ticker?.length ? [0, 1, 2, 3] : [];
   @media (min-width: 1024px) {
     .site-nav {
       gap: 16px;
+    }
+
+    /* The FAQ is linked in the footer and on the contact page */
+    .nav-links__menu-only {
+      display: none;
+    }
+
+    /* The one place to buy stands out from the info pages */
+    .nav-pill--shop:not([aria-current="page"]) {
+      border-color: var(--color-ink);
+      background: var(--butter);
+      color: var(--color-ink);
     }
 
     .brand {

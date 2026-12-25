@@ -79,6 +79,7 @@ const care = text(meta.pflege);
 const intake = text(meta.einnahme);
 // Harvest step per variety: a Lion's Mane has no caps to watch
 const harvest = text(meta.ernte);
+const level = text(meta.schwierigkeit);
 const hasAttributes = !!(
   material ||
   origin_country ||
@@ -268,6 +269,12 @@ import MatesLogo from "@shroom-mates/ui/MatesLogo.astro";
                 <Icon name="check" size={22} strokeWidth={2.6} />
                 Bei dir in {SHIPPING.standard.time.replace("Werktage", "Werktagen")}, Versand ab {SHIPPING.standard.price}
               </li>
+              {level && (
+                <li>
+                  <Icon name="check" size={22} strokeWidth={2.6} />
+                  {level}
+                </li>
+              )}
               {isGrowkit && firstHarvest && idealTemp && (
                 <li>
                   <Icon name="check" size={22} strokeWidth={2.6} />
@@ -322,7 +329,7 @@ import MatesLogo from "@shroom-mates/ui/MatesLogo.astro";
               <details class="acc" id="versand" open={!contents && !care && !hasAttributes}>
                 <summary>Versand &amp; Rückgabe</summary>
                 <p>
-                  Standard {SHIPPING.standard.price} ({SHIPPING.standard.time}), Express {SHIPPING.express.price} ({SHIPPING.express.time}).
+                  Standard {SHIPPING.standard.price} ({SHIPPING.standard.time}), Express {SHIPPING.express.price} ({SHIPPING.express.time}). Abholung in der {SHIPPING.pickup.place} {SHIPPING.pickup.price}.
                   Lieferung nur {SHIPPING.region}. Alle Preise
                   inkl. MwSt. Infos zum Widerruf findest du in der{" "}
                   <a href="/widerruf/">Widerrufsbelehrung</a>.

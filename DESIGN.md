@@ -50,5 +50,10 @@ Wird im Code direkt etwas am Design geändert (Farbe, Abstand, Komponente), das 
 - Produktseite: zweite Statuspille aus dem Board fehlt (kein Datenfeld im Produkt); „So einfach geht's“: nur der Ernteschritt ist sortenspezifisch (Metadatum `ernte`); Band und „Passt dazu“ auch mobil sichtbar.
 - Kasse: Adressfelder um Land, Firma, Telefon erweitert; SumUp-Widget statt Board-Platzhalter.
 - Kontrast (WCAG AA, Dezember 2026): aktiver Filter-Chip und Karte „Ganze Anleitung“ sind ink statt orange (cream auf orange nur 3,3:1), Fokusrahmen im Shop ink, `stone`-Flächen mit Text nutzen `lilac-deep`. Im Design System nachziehen.
-- Growkit-Anleitung: Schritte ohne Foto haben einen schmalen Farbstreifen statt der großen Punktfläche. Startseite: Hauptknopf führt in den Shop.
+- Orange ist `#f24100` statt `#ff4908` (3,2:1 auf `bg` statt 2,85:1). Auf `lilac-deep` nie orange Schrift. Maskottchen-Grafiken behalten das alte Orange.
+- Schritte ohne Foto (Growkit-Anleitung, Startseite, Über uns) haben einen schmalen Farbstreifen statt der großen Punktfläche.
+- Startseite: Hauptknopf führt in den Shop, Produkte stehen vor „Von der Spore bis zur Ernte“.
+- Header: „Shop“ in butter hervorgehoben, FAQ am Desktop nur im Footer. Laufband mit vier Aussagen.
+- Unsere Pilze: Karten gerade statt schräg. Shop: „Mehr von uns“ statt „news“, in ink.
+- Kasse mobil: im letzten Schritt keine zweite Bestellübersicht.
 - Für Warenkorb, Kasse und Bestätigung mobil sowie `checkout/complete` gibt es keine Boards.

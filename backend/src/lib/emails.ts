@@ -4,6 +4,7 @@
  */
 
 import type { LegalText } from "./legal-texts";
+import { isPickup, PICKUP_ADDRESS } from "./pickup";
 
 export type EmailContent = { subject: string; html: string; text: string };
 
@@ -128,7 +129,7 @@ function itemsTable(order: OrderForEmail): string {
     ${rows}
     <tr><td colspan="2" style="height:8px;"></td></tr>
     ${line("Zwischensumme", money(order.item_total, order.currency_code))}
-    ${line(`Versand${shippingName ? ` (${esc(shippingName)})` : ""}`, money(order.shipping_total, order.currency_code))}
+    ${line(`${isPickup(order) ? "Abholung" : `Versand${shippingName ? ` (${esc(shippingName)})` : ""}`}`, money(order.shipping_total, order.currency_code))}
     ${num(order.discount_total) > 0 ? line("Rabatt", `−${money(order.discount_total, order.currency_code)}`) : ""}
     ${line("Gesamt", money(order.total, order.currency_code), true)}
     ${line("davon MwSt.", money(order.tax_total, order.currency_code))}
@@ -140,7 +141,7 @@ function itemsText(order: OrderForEmail): string {
     .filter((i): i is NonNullable<typeof i> => !!i)
     .map((i) => `${num(i.quantity)}× ${i.product_title || i.title}${i.variant_title && i.variant_title !== "Standard" ? ` (${i.variant_title})` : ""}: ${money(num(i.unit_price) * num(i.quantity), order.currency_code)}`)
     .join("\n");
-  return `${items}\n\nVersand: ${money(order.shipping_total, order.currency_code)}\nGesamt: ${money(order.total, order.currency_code)} (inkl. ${money(order.tax_total, order.currency_code)} MwSt.)`;
+  return `${items}\n\n${isPickup(order) ? "Abholung" : "Versand"}: ${money(order.shipping_total, order.currency_code)}\nGesamt: ${money(order.total, order.currency_code)} (inkl. ${money(order.tax_total, order.currency_code)} MwSt.)`;
 }
 
 const legalHtml = (legal: LegalText[]) =>
@@ -165,28 +166,33 @@ const greetingFor = (order: OrderForEmail) => {
 /** Confirmation to the customer, with the legal texts below (§ 312f BGB). */
 export function orderPlacedEmail(order: OrderForEmail, legal: LegalText[] = []): EmailContent {
   const greeting = greetingFor(order);
-  const address = addressLines(order.shipping_address);
+  const pickup = isPickup(order);
+  const address = pickup ? PICKUP_ADDRESS : addressLines(order.shipping_address);
+  const addressLabel = pickup ? "Hier kannst du sie abholen" : "Lieferadresse";
+  const intro = pickup
+    ? "danke für deine Bestellung! Wir legen sie für dich bereit und schreiben dir, sobald du sie abholen kannst."
+    : "danke für deine Bestellung! Wir packen sie jetzt für dich ein. Sobald das Paket unterwegs ist, schicken wir dir die Sendungsnummer.";
   const subject = `Deine Bestellung ${orderNo(order)} bei shroom-mates`;
 
   const html = layout(
     subject,
     `<p>${esc(greeting)}</p>
-     <p>danke für deine Bestellung! Wir packen sie jetzt für dich ein. Sobald das Paket unterwegs ist, schicken wir dir die Sendungsnummer.</p>
+     <p>${intro}</p>
      <p style="font-family:'DM Mono',ui-monospace,Menlo,monospace;font-weight:700;margin:20px 0 0;">Bestellung ${esc(orderNo(order))}</p>
      ${itemsTable(order)}
-     ${address.length ? `<p style="margin:0 0 4px;font-weight:700;">Lieferadresse</p><p style="margin:0;color:#6b6b6b;">${address.map(esc).join("<br>")}</p>` : ""}
+     ${address.length ? `<p style="margin:0 0 4px;font-weight:700;">${addressLabel}</p><p style="margin:0;color:#6b6b6b;">${address.map(esc).join("<br>")}</p>` : ""}
      <p style="margin-top:24px;">Fragen? Antworte einfach auf diese Mail.</p>
      <p>Viele Grüße<br>Deine shroom-mates</p>${legalHtml(legal)}`,
   );
 
   const text = `${greeting}
 
-danke für deine Bestellung! Wir packen sie jetzt für dich ein. Sobald das Paket unterwegs ist, schicken wir dir die Sendungsnummer.
+${intro}
 
 Bestellung ${orderNo(order)}
 ${itemsText(order)}
 
-${address.length ? `Lieferadresse:\n${address.join("\n")}\n\n` : ""}Fragen? Antworte einfach auf diese Mail.
+${address.length ? `${addressLabel}:\n${address.join("\n")}\n\n` : ""}Fragen? Antworte einfach auf diese Mail.
 
 Viele Grüße
 Deine shroom-mates${legalText(legal)}`;
@@ -204,7 +210,7 @@ export function shopNewOrderEmail(order: OrderForEmail, adminUrl: string): Email
     subject,
     `<p><strong>Neue Bestellung ${esc(orderNo(order))}</strong> von ${esc(order.email)}</p>
      ${itemsTable(order)}
-     <p style="margin:0 0 4px;font-weight:700;">Versand an</p>
+     <p style="margin:0 0 4px;font-weight:700;">${isPickup(order) ? "Wird abgeholt von" : "Versand an"}</p>
      <p style="margin:0;color:#6b6b6b;">${address.map(esc).join("<br>")}${order.shipping_address?.phone ? `<br>Tel. ${esc(order.shipping_address.phone)}` : ""}</p>
      <p style="margin-top:24px;"><a href="${esc(link)}" style="display:inline-block;background:${ACCENT};color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;border:2px solid #000;">Im Admin öffnen</a></p>`,
   );
@@ -213,11 +219,33 @@ export function shopNewOrderEmail(order: OrderForEmail, adminUrl: string): Email
 
 ${itemsText(order)}
 
-Versand an:
+${isPickup(order) ? "Wird abgeholt von" : "Versand an"}:
 ${address.join("\n")}
 
 Admin: ${link}`;
 
+  return { subject, html, text };
+}
+
+/** Pickup orders: "mark as shipped" in the admin means the order is ready. */
+function pickupReadyEmail(order: OrderForEmail): EmailContent {
+  const greeting = greetingFor(order);
+  const subject = `Deine Bestellung ${orderNo(order)} liegt bereit`;
+  const html = layout(
+    subject,
+    `<p>${esc(greeting)}</p>
+     <p>deine Bestellung ${esc(orderNo(order))} liegt für dich bereit. Schreib uns kurz, wann du vorbeikommen magst, dann ist auch jemand da.</p>
+     <p style="margin:0;color:#6b6b6b;">${PICKUP_ADDRESS.map(esc).join("<br>")}</p>
+     <p>Bis bald und viele Grüße<br>Deine shroom-mates</p>`,
+  );
+  const text = `${greeting}
+
+deine Bestellung ${orderNo(order)} liegt für dich bereit. Schreib uns kurz, wann du vorbeikommen magst, dann ist auch jemand da.
+
+${PICKUP_ADDRESS.join("\n")}
+
+Bis bald und viele Grüße
+Deine shroom-mates`;
   return { subject, html, text };
 }
 
@@ -226,6 +254,7 @@ export function shipmentEmail(
   order: OrderForEmail,
   tracking: Array<{ number: string; url: string }>,
 ): EmailContent {
+  if (isPickup(order)) return pickupReadyEmail(order);
   const greeting = greetingFor(order);
   const subject = `Deine Bestellung ${orderNo(order)} ist unterwegs 📦`;
   const trackingHtml = tracking.length

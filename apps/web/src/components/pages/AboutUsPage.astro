@@ -129,7 +129,7 @@ const mapsLink =
     <section class="section section--paper where" aria-labelledby="where-heading">
       <div class="container where__inner">
         <div class="where__copy">
-          <p class="eyebrow">Wo ihr uns findet</p>
+          <p class="eyebrow">Wo du uns findest</p>
           <h2 id="where-heading">{where.title}</h2>
           <address class="where__address">{where.address}</address>
           {whereText.map((p) => <p class="where__text" set:html={p} />)}
@@ -232,6 +232,7 @@ const mapsLink =
   }
 
   .timeline__placeholder {
+    height: 32px;
     background:
       radial-gradient(rgba(29, 29, 29, 0.13) 1.4px, transparent 1.5px) 0 0 / 12px 12px,
       var(--color-pink);
@@ -357,7 +358,7 @@ const mapsLink =
     box-shadow: none;
   }
 
-  /* ── Wo ihr uns findet ──────────────────────────── */
+  /* ── Wo du uns findest ──────────────────────────── */
   .where__inner {
     display: flex;
     flex-wrap: wrap;

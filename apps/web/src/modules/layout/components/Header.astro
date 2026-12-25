@@ -16,12 +16,9 @@ const { regionId = null, active } = Astro.props;
 // Marquee above the header (every page): only verifiable statements
 const ticker = [
   "Neu: Wir sind in die Glasfabrik Leutzsch umgezogen",
-  "Edel- und Vitalpilze aus Leipzig-Leutzsch",
-  "Frische Pilze, Growkits & Tinkturen",
-  `Bei dir in ${SHIPPING.standard.time.replace("Werktage", "Werktagen")}`,
   "Selbst gezüchtet in Leipzig",
-  "Sicher bezahlen mit SumUp",
-  `Versand ab ${SHIPPING.standard.price}`,
+  `Bei dir in ${SHIPPING.standard.time.replace("Werktage", "Werktagen")}, Versand ab ${SHIPPING.standard.price}`,
+  `Abholung in Leipzig ${SHIPPING.pickup.price}`,
 ];
 ---
 

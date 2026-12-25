@@ -21,15 +21,15 @@ timeline:
       image: "../../assets/images/fotos/emmi-glasfabrik-markttisch.jpg"
       imageAlt: "Emmi an einem Markttisch mit Pilzen in der Backsteinhalle der Glasfabrik"
 values:
-  - title: "Nachhaltig"
+  - title: "Zurück auf den Kompost"
     text: "Ohne künstliche Zusätze. Das Substrat geht nach der Ernte auf den Kompost und zurück in den Kreislauf."
     image: "../../assets/images/fotos/growraum.jpg"
     imageAlt: "Austernpilze und Lion's Mane im Growraum"
-  - title: "Regional"
+  - title: "Alles aus Leutzsch"
     text: "Bio-Rohstoffe aus der Region, gezüchtet und verkauft in Leutzsch. Kurze Wege, kein Zwischenhändler."
     image: "../../assets/images/fotos/emmi-glasfabrik-markttisch.jpg"
     imageAlt: "Markttisch in der Glasfabrik"
-  - title: "Transparent"
+  - title: "Komm gucken"
     text: 'Du kannst sehen, wo und wie deine Pilze wachsen. Komm vorbei oder schau auf <a href="https://www.instagram.com/shroom_mates_le/" target="_blank" rel="noopener noreferrer">Instagram</a>.'
     image: "../../assets/images/fotos/labor-beimpfen.jpg"
     imageAlt: "Emmi im Laborkittel mit Austernpilzen"
@@ -43,11 +43,11 @@ whoWeAre:
   - "Wir sind Emmi und Tim, die shroom-mates. Angefangen haben wir mit ein paar Austernpilzen in der Küche. Inzwischen haben wir eine eigene Farm in der Glasfabrik, wo wir verschiedene Edelpilze züchten."
   - "Austernpilze, Pioppinos, Lion's Mane. Jede Sorte will etwas anderes, deshalb wird uns nicht langweilig."
 howWeWork:
-  - "Wir arbeiten mit Bio-Rohstoffen aus der Region und stimmen das Substrat auf die jeweilige Pilzsorte ab."
+  - "Wir arbeiten mit Bio-Rohstoffen aus der Region, sind aber nicht bio-zertifiziert. Das Substrat stimmen wir auf jede Sorte ab."
   - "Substrat mischen, beimpfen, ernten: alles machen wir selbst. So haben wir jeden Schritt in der Hand."
   - "Jeder Pilz wird von Hand geerntet, zum richtigen Zeitpunkt. Das merkt man am Geschmack, und er hält länger."
 valuesIntro:
-  - "Bei uns könnt ihr sehen, wo und wie eure Pilze wachsen. Nur die besten schaffen es in den Verkauf. Wir arbeiten im geschlossenen Kreislauf. Alles passiert hier in Leutzsch, vom Substrat bis zur Ernte. Kurze Wege, kein Zwischenhändler."
+  - "Bei uns kannst du sehen, wo und wie deine Pilze wachsen. Nur die besten schaffen es in den Verkauf. Wir arbeiten im geschlossenen Kreislauf. Alles passiert hier in Leutzsch, vom Substrat bis zur Ernte. Kurze Wege, kein Zwischenhändler."
 whereText:
-  - 'Unsere Farm steckt in der Glasfabrik in Leipzig. <a href="/unsere-pilze/">Frische Pilze</a>, <a href="/growkits/">Growkits</a> und <a href="/tinkturen/">Tinkturen</a> gibt''s direkt bei uns. Wir beliefern auch <a href="/gastronomie/">Restaurants und Gastronomiebetriebe</a> in Leipzig. <a href="/kontakt/">Schreibt uns einfach</a>.'
+  - 'Unsere Farm steckt in der Glasfabrik in Leipzig. <a href="/unsere-pilze/">Frische Pilze</a>, <a href="/growkits/">Growkits</a> und <a href="/tinkturen/">Tinkturen</a> gibt''s direkt bei uns. Wir beliefern auch <a href="/gastronomie/">Restaurants und Gastronomiebetriebe</a> in Leipzig. <a href="/kontakt/">Schreib uns einfach</a>.'
 ---

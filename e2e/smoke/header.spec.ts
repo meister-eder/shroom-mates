@@ -19,7 +19,8 @@ test("Header bleibt von 1024 bis 1920 px einzeilig", async ({ page }) => {
         ...document.querySelectorAll<HTMLElement>(
           ".site-header .nav-links > li > a.nav-pill",
         ),
-      ];
+        // the FAQ pill only exists in the mobile menu
+      ].filter((e) => e.offsetParent);
       const cart = document.querySelector<HTMLElement>(
         ".site-header .header-cart",
       );
@@ -42,7 +43,7 @@ test("Header bleibt von 1024 bis 1920 px einzeilig", async ({ page }) => {
       };
     });
     if (
-      r.count < 8 ||
+      r.count < 7 ||
       r.tops !== 1 ||
       r.overlap ||
       (r.gap < 16 && r.gap !== 999) ||

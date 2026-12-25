@@ -22,6 +22,7 @@ const {
   heroImage,
   heroImageAlt,
   kitsTitle,
+  kitsHint,
   kitDetailsLabel,
   kitShopButton,
   guideHarvestImageAlt,
@@ -100,6 +101,7 @@ const growkits = Astro.props.growkits
         <section id="kits" class="kits" aria-labelledby="kits-heading" data-kits>
           <div class="kits__inner">
             <h2 id="kits-heading">{kitsTitle}</h2>
+            {kitsHint && <p class="kits__hint">{kitsHint}</p>}
             <div class="kits__grid" role="group" aria-label={kitsTitle}>
               {growkits.map((growkit, i) => (
                 <button
@@ -325,6 +327,16 @@ const growkits = Astro.props.growkits
 
   .kits h2 {
     margin-bottom: 40px;
+  }
+
+  .kits h2:has(+ .kits__hint) {
+    margin-bottom: 16px;
+  }
+
+  .kits__hint {
+    max-width: 52ch;
+    margin: 0 0 40px;
+    font-size: 1.1875rem;
   }
 
   .kits__grid {

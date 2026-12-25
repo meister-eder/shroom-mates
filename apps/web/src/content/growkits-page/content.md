@@ -11,11 +11,12 @@ heroSecondaryButton: "Zur Anleitung"
 heroImage: ../../assets/images/growkits.jpg
 heroImageAlt: Frische Pilze aus dem Growkit
 kitsTitle: "Welches Kit passt zu dir?"
+kitsHint: "Zum ersten Mal dabei oder auf der Suche nach einem Geschenk? Nimm den White Pearl, der ist am unkompliziertesten."
 kitDetailsLabel: "Besonderheiten & Tipps"
 kitShopButton: "Im Shop ansehen"
 guideHarvestImageAlt: "Frisch geerntetes Büschel Rosenseitlinge"
 ctaTitle: Interesse an einem Growkit?
-ctaText: "Am einfachsten bestellst du im Shop. Du kannst dein Kit auch bei uns in der Glasfabrik in Leutzsch abholen: Schreib uns kurz, wir legen dir eins zurück."
+ctaText: "Am einfachsten bestellst du im Shop. Du kannst dein Kit auch kostenlos bei uns in der Glasfabrik in Leutzsch abholen, wähl das einfach in der Kasse aus."
 ctaShopButton: "Zum Shop"
 ctaButtonText: Kontakt aufnehmen
 ctaButtonLink: /kontakt/
