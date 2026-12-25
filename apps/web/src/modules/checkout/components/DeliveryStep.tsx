@@ -63,12 +63,12 @@ export const DeliveryStep = ({
         const existingMethodId = cart.shipping_methods?.[0]?.shipping_option_id;
         if (existingMethodId) {
           setSelectedOptionId(existingMethodId);
-        } else if (shipping_options.length > 0) {
-          // The cheapest one, so that nobody pays for express by accident
-          const cheapest = shipping_options.reduce((a, b) =>
-            b.amount < a.amount ? b : a,
+        } else {
+          // Not simply the cheapest: that would be pickup, once offered
+          const standard = shipping_options.find((o) =>
+            /standard/i.test(o.name),
           );
-          await handleOptionChange(cheapest.id);
+          if (standard) await handleOptionChange(standard.id);
         }
       } catch (err) {
         console.error("Failed to load shipping options:", err);
