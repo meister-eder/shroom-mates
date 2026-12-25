@@ -167,6 +167,19 @@ jobs:
                 mv .env.tmp .env'
           echo "✓ Resend API key updated"
 
+      # Starting the new backend migrates the database, which can't be undone.
+      # /backups is excluded from the rsync above; a failed backup stops the deploy.
+      - name: Back up the database
+        run: |
+          ssh -i ~/.ssh/deploy_key "${DEPLOY_USER}@${DEPLOY_HOST}" "cd ${DEPLOY_PATH} && bash -s" << 'EOF'
+            set -e
+            if ! docker inspect shroom-mates-postgres-1 >/dev/null 2>&1; then
+              echo "No database yet, nothing to back up."
+              exit 0
+            fi
+            BACKUP_DIR="$PWD/backups/pre-deploy" bash scripts/backup-postgres.sh
+          EOF
+
       - name: Deploy with Docker Compose
         run: |
           ssh -i ~/.ssh/deploy_key "${DEPLOY_USER}@${DEPLOY_HOST}" << EOF
