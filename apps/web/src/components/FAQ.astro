@@ -17,6 +17,12 @@ if (!faqPageEntry) {
 
 const { faqs, moreLinkText } = faqPageEntry.data;
 
+// Groups in the order of their first entry
+const groups = [...new Set(faqs.map((faq) => faq.group))].map((name) => ({
+  name,
+  items: faqs.filter((faq) => faq.group === name),
+}));
+
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -33,12 +39,16 @@ const faqSchema = {
 
 <script type="application/ld+json" set:html={jsonLd(faqSchema)} />
 
+{
+  groups.map((group, g) => (
+<section class="faq-group">
+<h2 class="faq-group__title">{group.name}</h2>
 <div class="faq-list">
   {
-    faqs.map((faq, i) => (
-      <details class="faq-item" name="faq" open={i === 0}>
+    group.items.map((faq, i) => (
+      <details class="faq-item" name="faq" open={g === 0 && i === 0}>
         <summary>
-          <h2 class="faq-question">{faq.question}</h2>
+          <h3 class="faq-question">{faq.question}</h3>
           <span class="faq-toggle" aria-hidden="true">
             <Icon name="plus" size={20} strokeWidth={2.6} class="faq-toggle__plus" />
             <Icon name="minus" size={20} strokeWidth={2.6} class="faq-toggle__minus" />
@@ -56,8 +66,20 @@ const faqSchema = {
     ))
   }
 </div>
+</section>
+  ))
+}
 
 <style>
+  .faq-group + .faq-group {
+    margin-top: 48px;
+  }
+
+  .faq-group__title {
+    margin: 0 0 20px;
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+  }
+
   .faq-list {
     display: flex;
     flex-direction: column;

@@ -6,6 +6,7 @@ import {
   updateProductVariantsWorkflow,
 } from "@medusajs/medusa/core-flows";
 import { PICKUP_OPTION } from "../lib/pickup";
+import { PRODUCT_TEXTS } from "../lib/product-texts";
 
 /** Old seed prices; a price changed in the admin since is left alone. */
 const OLD_KIT_PRICES: Record<string, number> = {
@@ -27,12 +28,18 @@ export default async function pricesPickupCordyceps({ container }: ExecArgs) {
 
   const { data: products } = await query.graph({
     entity: "product",
-    fields: ["id", "handle", "status", "images.url", "variants.id", "variants.prices.*"],
+    fields: ["id", "handle", "status", "metadata", "images.url", "variants.id", "variants.prices.*"],
   });
 
   for (const product of products) {
     const old = OLD_KIT_PRICES[product.handle];
     if (!old) continue;
+    const { schwierigkeit } = PRODUCT_TEXTS[product.handle as "white-pearl-growkit"].metadata;
+    if (!product.metadata?.schwierigkeit) {
+      await updateProductsWorkflow(container).run({
+        input: { products: [{ id: product.id, metadata: { ...product.metadata, schwierigkeit } }] },
+      });
+    }
     // `prices` comes from the pricing module and is missing in the variant type
     const variants = product.variants as unknown as {
       id: string;

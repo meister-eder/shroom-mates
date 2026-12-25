@@ -141,7 +141,8 @@ export const CheckoutPage = ({
   // 04 "Prüfen" is shown inside the payment step once a payment session exists
   // (same condition under which the review panel is active there).
   const isReviewing = step === "payment" && Boolean(livePaymentSession(cart));
-  const currentIdx = isReviewing ? RAIL.length - 1 : VALID_STEPS.indexOf(step);
+  // The card form is still empty then, so the rail stays on "Zahlung"
+  const currentIdx = VALID_STEPS.indexOf(step);
 
   return (
     <div className="shop-page">
@@ -149,8 +150,7 @@ export const CheckoutPage = ({
       <nav aria-label="Checkout-Schritte">
         <ol className="checkout-rail">
           {RAIL.map((label, i) => {
-            // Nothing is paid before the order button: "Zahlung" is never done.
-            const isDone = i < currentIdx && label !== "Zahlung";
+            const isDone = i < currentIdx;
             const isCurrent = i === currentIdx;
             return (
               <li
@@ -175,7 +175,9 @@ export const CheckoutPage = ({
         </ol>
       </nav>
 
-      <div className="shop-split checkout-split">
+      <div
+        className={`shop-split checkout-split${isReviewing ? " checkout-split--review" : ""}`}
+      >
         <div className="checkout-main">
           <ShippingAddressStep
             cart={cart}

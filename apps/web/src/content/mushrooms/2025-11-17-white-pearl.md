@@ -5,7 +5,7 @@ imageAlt: White Pearl Austernpilze aus Leipzig-Leutzsch - shroom-mates
 latinName: "Pleurotus ostreatus"
 order: 3
 ---
-Der White Pearl ist unsere Lieblingsvariante des klassischen Austernpilzes (Pleurotus Ostreatus).
+Der White Pearl ist unsere Lieblingsvariante des klassischen Austernpilzes (Pleurotus ostreatus).
 
 Er ist sehr vielseitig einsetzbar und passt zum Beispiel super in den Wok. Wir bauen ihn ganzjährig an.  
   

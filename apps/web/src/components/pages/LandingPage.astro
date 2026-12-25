@@ -75,6 +75,28 @@ const showMycelium = false;
       </div>
     </PageHero>
 
+    <section class="container products" aria-labelledby="products-heading">
+      <h2 id="products-heading" class="text-accent">{products.title}</h2>
+      <div class="products__grid">
+        {
+          products.items.map((p, i) => (
+            <a href={p.link} class={`sticker-card sticker-card--${productColors[i % productColors.length]} product`}>
+              <Image
+                src={p.image}
+                alt={p.imageAlt}
+                class="product__img"
+                widths={[320, 480, 640, 800]}
+                sizes="(max-width: 768px) 90vw, 380px"
+                format="webp"
+              />
+              <h3 class="product__title">{p.title}</h3>
+              <p class="product__text">{p.text}</p>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
     <section class="section section--night steps" aria-labelledby="steps-heading">
       <div class="container steps__inner">
         <h2 id="steps-heading">{steps.title}</h2>
@@ -108,28 +130,6 @@ const showMycelium = false;
             ))
           }
         </ol>
-      </div>
-    </section>
-
-    <section class="container products" aria-labelledby="products-heading">
-      <h2 id="products-heading" class="text-accent">{products.title}</h2>
-      <div class="products__grid">
-        {
-          products.items.map((p, i) => (
-            <a href={p.link} class={`sticker-card sticker-card--${productColors[i % productColors.length]} product`}>
-              <Image
-                src={p.image}
-                alt={p.imageAlt}
-                class="product__img"
-                widths={[320, 480, 640, 800]}
-                sizes="(max-width: 768px) 90vw, 380px"
-                format="webp"
-              />
-              <h3 class="product__title">{p.title}</h3>
-              <p class="product__text">{p.text}</p>
-            </a>
-          ))
-        }
       </div>
     </section>
 
@@ -271,6 +271,7 @@ const showMycelium = false;
   }
 
   .steps__placeholder {
+    height: 32px !important;
     background:
       radial-gradient(rgba(29, 29, 29, 0.13) 1.4px, transparent 1.5px) 0 0 / 12px 12px,
       var(--ph);

@@ -17,7 +17,7 @@ Behoben auf `audit/shop-hardening` (Details in den Commits). Offen, braucht Mens
 - [ ] CMS (`/admin/`) auf eigene Subdomain legen (Trennung vom Shop).
 - [ ] Vor dem Launch Testbestellungen und Testkunden aus der Datenbank entfernen (entfällt, wenn Produktion wie in `DEPLOYMENT.md` mit eigener Datenbank startet).
 - [ ] Getrockneter Pilz-Mix: Preis und Foto fehlen, bis dahin Entwurf.
-- [ ] **B** Reishi-Cordyceps Tinktur: Cordyceps militaris ist laut Novel-Food-Katalog der EU ein neuartiges Lebensmittel. Vor dem Verkauf mit der Lebensmittelaufsicht klären.
+- [x] Reishi-Cordyceps Tinktur ist Entwurf und von der Website entfernt. Vor einem Verkauf klären: Cordyceps militaris ist laut Novel-Food-Katalog der EU ein neuartiges Lebensmittel. Vor dem Verkauf mit der Lebensmittelaufsicht klären.
 - [ ] **B** Tinkturen: vollständige Zutatenliste, Mindesthaltbarkeit und Alkoholangabe auf der Produktseite prüfen lassen.
 
 ## 1. Zahlung & Checkout

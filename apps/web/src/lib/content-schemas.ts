@@ -143,6 +143,7 @@ export const growkitsPage = ({ image }: { image: ImageFn }) =>
     heroImage: image(),
     heroImageAlt: z.string(),
     kitsTitle: z.string(),
+    kitsHint: z.string().optional(),
     kitDetailsLabel: z.string(),
     kitShopButton: z.string(),
     // Alt-Text für das Foto bei Schritten mit photo: true (Bild liegt im Template)
@@ -201,6 +202,8 @@ export const faqPage = z.object({
   moreLinkText: z.string(),
   faqs: z.array(
     z.object({
+      // Einträge derselben Gruppe stehen hintereinander
+      group: z.string(),
       question: z.string(),
       // HTML (z. B. Links) erlaubt
       answer: z.string(),

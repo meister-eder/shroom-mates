@@ -49,6 +49,7 @@ export const PRODUCT_TEXTS = {
     description:
       "Der Lion's Mane braucht etwas mehr Geduld als Austernpilze, dafür sieht kein anderer Pilz so aus. Er schmeckt mild und ein bisschen nach Meeresfrüchten. In Butter braten oder panieren und Nuggets draus machen.",
     metadata: {
+      schwierigkeit: "Braucht etwas Geduld",
       erste_ernte: "nach 2–3 Wochen",
       temperatur: "16–20 °C",
       inhalt: KIT_CONTENTS,
@@ -63,6 +64,7 @@ export const PRODUCT_TEXTS = {
     description:
       "Ein klassischer weißer Austernpilz und sehr unkompliziert. Er bringt viel Ertrag und nimmt dir auch mal ein vergessenes Sprühen nicht übel. Schmeckt mild und leicht nussig, zum Beispiel in Risotto oder Pasta.",
     metadata: {
+      schwierigkeit: "Sehr unkompliziert, auch gut zum Verschenken",
       erste_ernte: "nach 1–2 Wochen",
       temperatur: "12–24 °C",
       inhalt: KIT_CONTENTS,
@@ -76,6 +78,7 @@ export const PRODUCT_TEXTS = {
     description:
       "Rosa, schnell und super für den Anfang. Oft siehst du schon nach 2 bis 4 Tagen die ersten kleinen Pilze. Knusprig angebraten schmecken sie fast wie Speck. Im Winter verschicken wir das Kit nicht, weil das Myzel unter 10 °C stirbt.",
     metadata: {
+      schwierigkeit: "Perfekt für den Anfang",
       erste_ernte: "nach 1–2 Wochen",
       temperatur: "bis zu 28 °C",
       inhalt: KIT_CONTENTS,

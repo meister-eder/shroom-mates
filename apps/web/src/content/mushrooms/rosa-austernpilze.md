@@ -6,8 +6,8 @@ latinName: "Pleurotus djamor"
 badge: "Nur im Sommer"
 order: 1
 ---
-Die Rosenseitlinge (Pleurotus djamor) sind eine besondere Variante der Austernpilze mit ihrer charakteristischen rosa bis pinken Färbung. Die Art stammt ursprünglich aus den Tropen und mag es warm. Deshalb züchten wir sie auch nur in den Sommermonaten.
+Die Rosenseitlinge (Pleurotus djamor) sind Austernpilze in Rosa bis Pink. Die Art stammt ursprünglich aus den Tropen und mag es warm. Deshalb züchten wir sie auch nur in den Sommermonaten.
 
-Sie sind viel zarter als klassische Austernpilze. Wenn man sie knusprig anbrät erinnern Geschmack und Textur an Speck.
+Sie sind viel zarter als klassische Austernpilze. Knusprig angebraten erinnern sie an Speck.
 
-Auch als Growkit für Zuhause erhältlich!
+Gibt es auch als Growkit für zu Hause.

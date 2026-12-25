@@ -170,6 +170,7 @@ collections:
           - { name: heroImage, label: Hero-Bild, widget: image, choose_url: false, accept: "image/*" }
           - { name: heroImageAlt, label: Hero-Bild Alt-Text, widget: string }
           - { name: kitsTitle, label: Überschrift Kit-Auswahl, widget: string }
+          - { name: kitsHint, label: Tipp unter der Überschrift, widget: string, required: false }
           - { name: kitDetailsLabel, label: Aufklapp-Titel je Kit, widget: string }
           - { name: kitShopButton, label: Shop-Button je Kit, widget: string }
           - { name: guideHarvestImageAlt, label: Anleitung Foto „Ernten“ Alt-Text, widget: string, hint: 'Alt-Text des Fotos bei Schritten mit „Foto anzeigen“' }
@@ -215,6 +216,7 @@ collections:
             min: 1
             summary: "{{fields.question}}"
             fields:
+              - { name: group, label: Gruppe, widget: select, options: [Bestellen, Growkits, Tinkturen, Frische Pilze] }
               - { name: question, label: Frage, widget: string }
               - { name: answer, label: Antwort, widget: text, hint: "HTML (z.B. Links) ist erlaubt" }
               - { name: link, label: Link (optional), widget: string, required: false, hint: 'Link zu einer Seite mit mehr Informationen (z.B. "/growkits/")' }

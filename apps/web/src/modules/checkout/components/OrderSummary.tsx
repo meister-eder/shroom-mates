@@ -45,8 +45,8 @@ export const OrderSummary = ({ cart }: OrderSummaryProps) => {
         total={cart.total}
       />
       <p className="shop-meta">
-        Lieferung nur innerhalb Deutschlands. Bezahlung per Karte und weiteren
-        Zahlarten über SumUp.
+        Lieferung nur innerhalb Deutschlands. Bezahlung per Kreditkarte über
+        SumUp (Visa, Mastercard, American Express).
       </p>
     </aside>
   );

@@ -11,6 +11,7 @@ heroSecondaryButton: "Zur Anleitung"
 heroImage: ../../assets/images/growkits.jpg
 heroImageAlt: Frische Pilze aus dem Growkit
 kitsTitle: "Welches Kit passt zu dir?"
+kitsHint: "Zum ersten Mal dabei oder auf der Suche nach einem Geschenk? Nimm den White Pearl, der ist am unkompliziertesten."
 kitDetailsLabel: "Besonderheiten & Tipps"
 kitShopButton: "Im Shop ansehen"
 guideHarvestImageAlt: "Frisch geerntetes Büschel Rosenseitlinge"

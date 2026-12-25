@@ -152,35 +152,39 @@ export const AddressFields = ({
         </div>
       </div>
 
-      {/* Row 4: Country */}
-      <div className="form-grid form-grid--2">
-        <div className={FIELD}>
-          <label htmlFor={`${prefix}-country`}>Land *</label>
-          <select
-            id={`${prefix}-country`}
-            autoComplete={`${prefix} country`}
-            {...register(f("country"))}
-            aria-invalid={errors.country ? true : undefined}
-            aria-describedby={
-              errors.country ? `${prefix}-country-error` : undefined
-            }
-          >
-            <option disabled value="">
-              Land auswählen
-            </option>
-            {countries.map((c) => (
-              <option key={c.iso_2} value={c.iso_2}>
-                {c.display_name ?? c.name}
+      {/* Row 4: Country, only when there is a choice */}
+      {countries.length === 1 ? (
+        <input type="hidden" {...register(f("country"))} />
+      ) : (
+        <div className="form-grid form-grid--2">
+          <div className={FIELD}>
+            <label htmlFor={`${prefix}-country`}>Land *</label>
+            <select
+              id={`${prefix}-country`}
+              autoComplete={`${prefix} country`}
+              {...register(f("country"))}
+              aria-invalid={errors.country ? true : undefined}
+              aria-describedby={
+                errors.country ? `${prefix}-country-error` : undefined
+              }
+            >
+              <option disabled value="">
+                Land auswählen
               </option>
-            ))}
-          </select>
-          {errors.country && (
-            <p className={ERROR} id={`${prefix}-country-error`}>
-              {errors.country.message}
-            </p>
-          )}
+              {countries.map((c) => (
+                <option key={c.iso_2} value={c.iso_2}>
+                  {c.display_name ?? c.name}
+                </option>
+              ))}
+            </select>
+            {errors.country && (
+              <p className={ERROR} id={`${prefix}-country-error`}>
+                {errors.country.message}
+              </p>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Row 5: Company */}
       <div className="form-grid">
