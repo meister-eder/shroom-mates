@@ -12,6 +12,6 @@ intro: "Der Lion's Mane (Igelstachelbart) sieht mit seinen langen, weißen Stach
 tips:
   - "Kühler ist besser: ideal sind <strong>16-20°C</strong>."
   - "Ernte, wenn die Stacheln etwa <strong>1-2 cm lang</strong> sind und noch schön weiß aussehen. Warte nicht zu lange!"
-  - "Lion's Mane braucht oft etwas länger als Austernseitlinge – manchmal bis zu <strong>3 Wochen</strong> für die erste Ernte."
+  - "Lion's Mane braucht oft etwas länger als Austernseitlinge, manchmal bis zu <strong>3 Wochen</strong> für die erste Ernte."
 usage: "Lion's Mane hat einen milden, leicht süßlichen Geschmack, der an Meeresfrüchte erinnert. Am besten in Butter braten oder paniert als Pilz-Nuggets. Auch als Fleischersatz im Burger super."
 ---

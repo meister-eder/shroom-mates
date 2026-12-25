@@ -27,7 +27,7 @@ const WaveEdge = ({ flip = false }: { flip?: boolean }) => (
 );
 
 const NEXT_STEPS = [
-  ["Bestätigung", "Per Mail, mit Rechnung und Widerrufsbelehrung."],
+  ["Bestätigung", "Per Mail, mit AGB und Widerrufsbelehrung."],
   ["Wir packen", "Von Hand, in der Glasfabrik Leutzsch."],
   ["Unterwegs", "DHL-Sendungsnummer kommt per Mail."],
   ["Auspacken", "Growkit bald aufschneiden und loslegen."],
@@ -132,28 +132,43 @@ export const OrderConfirmedPage = ({ order }: OrderConfirmedPageProps) => {
           />
 
           <div className="order-meta">
-            <div>
-              <p className="label">Lieferadresse</p>
-              <address>
-                {formatAddressLines(order.shipping_address).map((line, i) => (
-                  // biome-ignore lint/suspicious/noArrayIndexKey: Adresszeilen sind statisch, die Reihenfolge ändert sich nicht
-                  <span key={i}>{line}</span>
-                ))}
-              </address>
-            </div>
-            <div>
-              <p className="label">Rechnungsadresse</p>
-              {isSameAddress(order.shipping_address, order.billing_address) ? (
-                <p>Wie Lieferadresse</p>
-              ) : (
+            {!order.shipping_address && (
+              <p>
+                Deine Adresse zeigen wir hier nur am ersten Tag. Du findest sie
+                in der Bestellbestätigung per Mail.
+              </p>
+            )}
+            {order.shipping_address && (
+              <div>
+                <p className="label">Lieferadresse</p>
                 <address>
-                  {formatAddressLines(order.billing_address).map((line, i) => (
+                  {formatAddressLines(order.shipping_address).map((line, i) => (
                     // biome-ignore lint/suspicious/noArrayIndexKey: Adresszeilen sind statisch, die Reihenfolge ändert sich nicht
                     <span key={i}>{line}</span>
                   ))}
                 </address>
-              )}
-            </div>
+              </div>
+            )}
+            {order.shipping_address && (
+              <div>
+                <p className="label">Rechnungsadresse</p>
+                {isSameAddress(
+                  order.shipping_address,
+                  order.billing_address,
+                ) ? (
+                  <p>Wie Lieferadresse</p>
+                ) : (
+                  <address>
+                    {formatAddressLines(order.billing_address).map(
+                      (line, i) => (
+                        // biome-ignore lint/suspicious/noArrayIndexKey: Adresszeilen sind statisch, die Reihenfolge ändert sich nicht
+                        <span key={i}>{line}</span>
+                      ),
+                    )}
+                  </address>
+                )}
+              </div>
+            )}
             {paymentProviderId && (
               <div>
                 <p className="label">Zahlung</p>

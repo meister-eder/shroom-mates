@@ -3,6 +3,8 @@
  * passed to the notification provider as `content`.
  */
 
+import type { LegalText } from "./legal-texts";
+
 export type EmailContent = { subject: string; html: string; text: string };
 
 type Money = number | string | null | undefined;
@@ -136,34 +138,50 @@ function itemsTable(order: OrderForEmail): string {
 function itemsText(order: OrderForEmail): string {
   const items = (order.items ?? [])
     .filter((i): i is NonNullable<typeof i> => !!i)
-    .map((i) => `${num(i.quantity)}× ${i.product_title || i.title}${i.variant_title && i.variant_title !== "Standard" ? ` (${i.variant_title})` : ""} – ${money(num(i.unit_price) * num(i.quantity), order.currency_code)}`)
+    .map((i) => `${num(i.quantity)}× ${i.product_title || i.title}${i.variant_title && i.variant_title !== "Standard" ? ` (${i.variant_title})` : ""}: ${money(num(i.unit_price) * num(i.quantity), order.currency_code)}`)
     .join("\n");
   return `${items}\n\nVersand: ${money(order.shipping_total, order.currency_code)}\nGesamt: ${money(order.total, order.currency_code)} (inkl. ${money(order.tax_total, order.currency_code)} MwSt.)`;
 }
 
+const legalHtml = (legal: LegalText[]) =>
+  legal
+    .map(
+      (l) =>
+        `<div style="margin-top:28px;padding-top:16px;border-top:1px solid #ddd;font-size:12px;line-height:1.5;color:#4a4a4a;"><p style="margin:0 0 8px;font-size:15px;font-weight:700;">${esc(l.title)}</p>${l.html}</div>`,
+    )
+    .join("");
+
+const legalText = (legal: LegalText[]) =>
+  legal.map((l) => `\n\n----------\n${l.title}\n\n${l.text}`).join("");
+
 const orderNo = (o: OrderForEmail) => (o.display_id ? `#${o.display_id}` : o.id);
 
-/** Confirmation to the customer. */
-export function orderPlacedEmail(order: OrderForEmail): EmailContent {
-  const name = order.shipping_address?.first_name;
-  const greeting = name ? `Hallo ${esc(name)},` : "Hallo,";
+const greetingFor = (order: OrderForEmail) => {
+  const a = order.shipping_address;
+  const name = [a?.first_name, a?.last_name].filter(Boolean).join(" ");
+  return name ? `Hallo ${name},` : "Hallo,";
+};
+
+/** Confirmation to the customer, with the legal texts below (§ 312f BGB). */
+export function orderPlacedEmail(order: OrderForEmail, legal: LegalText[] = []): EmailContent {
+  const greeting = greetingFor(order);
   const address = addressLines(order.shipping_address);
   const subject = `Deine Bestellung ${orderNo(order)} bei shroom-mates`;
 
   const html = layout(
     subject,
-    `<p>${greeting}</p>
-     <p>danke für deine Bestellung! Wir haben sie erhalten und bereiten sie jetzt für den Versand vor. Sobald das Paket unterwegs ist, bekommst du eine weitere Mail mit der Sendungsnummer.</p>
+    `<p>${esc(greeting)}</p>
+     <p>danke für deine Bestellung! Wir packen sie jetzt für dich ein. Sobald das Paket unterwegs ist, schicken wir dir die Sendungsnummer.</p>
      <p style="font-family:'DM Mono',ui-monospace,Menlo,monospace;font-weight:700;margin:20px 0 0;">Bestellung ${esc(orderNo(order))}</p>
      ${itemsTable(order)}
      ${address.length ? `<p style="margin:0 0 4px;font-weight:700;">Lieferadresse</p><p style="margin:0;color:#6b6b6b;">${address.map(esc).join("<br>")}</p>` : ""}
      <p style="margin-top:24px;">Fragen? Antworte einfach auf diese Mail.</p>
-     <p>Viele Grüße<br>Emmelie &amp; Tim von shroom-mates</p>`,
+     <p>Viele Grüße<br>Deine shroom-mates</p>${legalHtml(legal)}`,
   );
 
-  const text = `${name ? `Hallo ${name},` : "Hallo,"}
+  const text = `${greeting}
 
-danke für deine Bestellung! Wir haben sie erhalten und bereiten sie jetzt für den Versand vor. Sobald das Paket unterwegs ist, bekommst du eine weitere Mail mit der Sendungsnummer.
+danke für deine Bestellung! Wir packen sie jetzt für dich ein. Sobald das Paket unterwegs ist, schicken wir dir die Sendungsnummer.
 
 Bestellung ${orderNo(order)}
 ${itemsText(order)}
@@ -171,7 +189,7 @@ ${itemsText(order)}
 ${address.length ? `Lieferadresse:\n${address.join("\n")}\n\n` : ""}Fragen? Antworte einfach auf diese Mail.
 
 Viele Grüße
-Emmelie & Tim von shroom-mates`;
+Deine shroom-mates${legalText(legal)}`;
 
   return { subject, html, text };
 }
@@ -179,7 +197,7 @@ Emmelie & Tim von shroom-mates`;
 /** Internal notification to the shop owners. */
 export function shopNewOrderEmail(order: OrderForEmail, adminUrl: string): EmailContent {
   const address = addressLines(order.shipping_address);
-  const subject = `🍄 Neue Bestellung ${orderNo(order)} – ${money(order.total, order.currency_code)}`;
+  const subject = `🍄 Neue Bestellung ${orderNo(order)}: ${money(order.total, order.currency_code)}`;
   const link = `${adminUrl.replace(/\/+$/, "")}/app/orders/${order.id}`;
 
   const html = layout(
@@ -208,7 +226,7 @@ export function shipmentEmail(
   order: OrderForEmail,
   tracking: Array<{ number: string; url: string }>,
 ): EmailContent {
-  const name = order.shipping_address?.first_name;
+  const greeting = greetingFor(order);
   const subject = `Deine Bestellung ${orderNo(order)} ist unterwegs 📦`;
   const trackingHtml = tracking.length
     ? `<p>Hier kannst du die Sendung verfolgen:</p>
@@ -219,19 +237,19 @@ export function shipmentEmail(
 
   const html = layout(
     subject,
-    `<p>${name ? `Hallo ${esc(name)},` : "Hallo,"}</p>
-     <p>gute Nachrichten: Deine Bestellung ${esc(orderNo(order))} ist auf dem Weg zu dir.</p>
+    `<p>${esc(greeting)}</p>
+     <p>deine Bestellung ${esc(orderNo(order))} ist auf dem Weg zu dir.</p>
      ${trackingHtml}
-     <p>Viel Freude damit!<br>Emmelie &amp; Tim von shroom-mates</p>
+     <p>Viel Spaß damit und viele Grüße<br>Deine shroom-mates</p>
      <p style="font-size:13px;color:#6b6b6b;">Mehr aus unserem Sortiment: <a href="${esc(SHOP_URL)}" style="color:#6b6b6b;">${esc(SHOP_URL.replace(/^https?:\/\//, ""))}</a></p>`,
   );
 
-  const text = `${name ? `Hallo ${name},` : "Hallo,"}
+  const text = `${greeting}
 
-gute Nachrichten: Deine Bestellung ${orderNo(order)} ist auf dem Weg zu dir.
+deine Bestellung ${orderNo(order)} ist auf dem Weg zu dir.
 ${tracking.length ? `\nSendungsverfolgung:\n${tracking.map((t) => `${t.number}: ${t.url}`).join("\n")}\n` : ""}
-Viel Freude damit!
-Emmelie & Tim von shroom-mates`;
+Viel Spaß damit und viele Grüße
+Deine shroom-mates`;
 
   return { subject, html, text };
 }
@@ -272,7 +290,7 @@ export function withdrawalReceivedEmail(withdrawal: WithdrawalForEmail): EmailCo
     message: withdrawal.message && unlinked(withdrawal.message),
   };
   const receivedAt = formatReceivedAt(w.received_at);
-  const subject = `Eingangsbestätigung Ihres Widerrufs – Bestellung ${w.order_reference}`;
+  const subject = `Eingangsbestätigung Ihres Widerrufs zur Bestellung ${w.order_reference}`;
   const statement = withdrawalStatement(w);
 
   const html = layout(
@@ -316,13 +334,13 @@ export function shopWithdrawalEmail(
   const receivedAt = formatReceivedAt(w.received_at);
   const html = layout(
     subject,
-    `<p><strong>Neuer Widerruf</strong> – eingegangen am ${esc(receivedAt)}</p>
+    `<p><strong>Neuer Widerruf</strong>, eingegangen am ${esc(receivedAt)}</p>
      <p>Bestellung: ${esc(w.order_reference)}${adminOrderUrl ? ` · <a href="${esc(adminOrderUrl)}">Im Admin öffnen</a>` : " (nicht automatisch zugeordnet)"}<br>
      Name: ${esc(w.name)}<br>E-Mail: ${esc(w.email)}<br>
      Artikel: ${esc(w.items?.trim() || "gesamte Bestellung")}${w.message?.trim() ? `<br>Nachricht: ${esc(w.message.trim())}` : ""}</p>
      <p style="font-size:13px;color:#6b6b6b;">${confirmation} Rückzahlung spätestens 14 Tage nach Eingang (bzw. nach Erhalt der Ware).</p>`,
   );
-  const text = `Neuer Widerruf – eingegangen am ${receivedAt}
+  const text = `Neuer Widerruf, eingegangen am ${receivedAt}
 Bestellung: ${w.order_reference}${adminOrderUrl ? ` (${adminOrderUrl})` : " (nicht automatisch zugeordnet)"}
 Name: ${w.name}
 E-Mail: ${w.email}

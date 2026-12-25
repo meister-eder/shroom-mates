@@ -1105,6 +1105,8 @@ a.chip[aria-current="page"] {
 }
 
 .pdp__title {
+  overflow-wrap: break-word;
+  hyphens: auto;
   font-size: clamp(40px, 5vw, 72px);
   line-height: 0.92;
 }
@@ -1397,6 +1399,17 @@ a.chip[aria-current="page"] {
 }
 
 /* Low stock: "Nur noch 3 Stück da" */
+.buy-box__next {
+  margin: 0;
+}
+
+.buy-box__next a {
+  display: inline-block;
+  padding: 10px 0;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
 .buy-box__stock {
   margin: 10px 0 0;
   font-family: var(--font-mono);

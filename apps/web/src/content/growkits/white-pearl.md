@@ -4,7 +4,7 @@ image: ../../assets/images/photo_5323464934236556943_y.jpg
 imageAlt: White Pearl Austernseitlinge aus dem Growkit
 order: 3
 tone: olive-soft
-shopHandle: austernseitlinge-growkit
+shopHandle: white-pearl-growkit
 level: "Sehr unkompliziert"
 temperature: "12–24 °C"
 firstPins: "3–10 Tage"

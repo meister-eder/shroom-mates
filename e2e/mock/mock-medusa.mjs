@@ -159,6 +159,7 @@ const PRODUCTS = [
       latin_name: "Hericium erinaceus",
       inhalt: "Fertig durchwachsener Substratblock in Anzuchtbox",
       pflege: "Feucht und kühl halten, nicht direkt anbrausen.",
+      ernte: "Vorsichtig abdrehen, wenn die Stacheln 1 bis 2 cm lang sind.",
     },
     variants: [["Standard", 19.95]],
   }),
@@ -189,7 +190,11 @@ const PRODUCTS = [
     latin: "Hericium erinaceus",
     description:
       "Doppelextrakt aus Lion's Mane (Wasser und Alkohol). Täglich tropfenweise in Wasser oder Tee.",
-    metadata: { latin_name: "Hericium erinaceus" },
+    metadata: {
+      latin_name: "Hericium erinaceus",
+      inhalt: "50 ml in der Pipettenflasche. Alkohol: 25 % vol.",
+      einnahme: "1 bis 2 Pipetten am Tag.",
+    },
     variants: [
       ["30 ml", 24.95],
       ["60 ml", 39.95],

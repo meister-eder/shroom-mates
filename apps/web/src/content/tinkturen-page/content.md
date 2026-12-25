@@ -13,7 +13,7 @@ introText: >-
   kein Myzel oder Körnerbrut.
 facts:
   - label: "Herstellung"
-    value: "Doppelextraktion — Alkohol + Heißwasser"
+    value: "Doppelextraktion: Alkohol + Heißwasser"
   - label: "Herkunft"
     value: "Eigene Indoor-Farm, Leipzig Leutzsch"
   - label: "Substrat"
@@ -23,8 +23,8 @@ facts:
 tinctures:
   - title: "Lion's Mane Extrakt"
     botanicalName: "Hericium erinaceus · Igelstachelbart"
-    image: ../../assets/images/lions_mane.jpg
-    imageAlt: "Frischer Lion's Mane Pilz von shroom-mates, Grundlage für den Extrakt"
+    image: ../../assets/images/fotos/tinktur-lions-mane.jpg
+    imageAlt: "Fläschchen Lion's Mane Tinktur"
     size: "50 ml"
     description: >-
       Lion's Mane, auf Deutsch Igelstachelbart, ist ein milder Speisepilz mit
@@ -33,8 +33,8 @@ tinctures:
       verwenden wir ausschließlich den Fruchtkörper aus eigenem Anbau.
   - title: "Reishi + Cordyceps"
     botanicalName: "Ganoderma lucidum & Cordyceps militaris"
-    image: ../../assets/images/mushrooms.jpg
-    imageAlt: "Getrocknete Reishi-Pilze von shroom-mates, Basis des Doppelextrakts"
+    image: ../../assets/images/fotos/tinktur-reishi-cordyceps.jpg
+    imageAlt: "Fläschchen Reishi-Cordyceps Tinktur"
     size: "50 ml"
     description: >-
       Reishi, auch Glänzender Lackporling genannt, hat einen herb-bitteren,

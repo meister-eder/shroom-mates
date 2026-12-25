@@ -5,7 +5,6 @@ import Layout from "@layouts/Layout.astro";
 import Icon from "@shroom-mates/ui/Icon.astro";
 import { jsonLd } from "@shroom-mates/ui/json-ld";
 import PageHero from "@shroom-mates/ui/PageHero.astro";
-import tinkturenHero from "../../assets/images/fotos/tinkturen-reishi.jpg";
 
 interface Props {
   data: CollectionEntry<"tinkturen-page">["data"];
@@ -79,7 +78,7 @@ const productSchemas = tinctures.map((t) => ({
 				<div class="dots" aria-hidden="true"></div>
 				<div class="arch-frame hero__arch">
 					<Image
-						src={tinkturenHero}
+						src={heroImage}
 						alt={heroPhotoAlt}
 						widths={[320, 480, 640, 840]}
 						sizes="(max-width: 768px) 80vw, 420px"

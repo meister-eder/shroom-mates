@@ -39,7 +39,7 @@ export const WithdrawalForm = () => {
     } catch (err) {
       console.error("Withdrawal failed:", err);
       setError(
-        "Dein Widerruf konnte nicht übermittelt werden. Bitte prüfe deine Angaben (Bestellnummer, keine Links) oder schreib uns an hey@shroom-mates.de – auch per E-Mail ist der Widerruf wirksam.",
+        "Dein Widerruf konnte nicht übermittelt werden. Bitte prüfe deine Angaben (Bestellnummer, keine Links) oder schreib uns an hey@shroom-mates.de. Auch per E-Mail ist der Widerruf wirksam.",
       );
     } finally {
       setIsSending(false);
@@ -124,7 +124,7 @@ export const WithdrawalForm = () => {
         <label className="input-label" htmlFor="withdraw-items">
           Welche Artikel?{" "}
           <span className="label-optional">
-            (optional – leer lassen für die ganze Bestellung)
+            (optional, leer lassen für die ganze Bestellung)
           </span>
         </label>
         {/* biome-ignore lint/correctness/useUniqueElementIds: feste ID für label/aria-Verknüpfung, Komponente wird pro Seite nur einmal gerendert */}

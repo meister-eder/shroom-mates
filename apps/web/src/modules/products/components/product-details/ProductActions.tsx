@@ -66,6 +66,7 @@ export const ProductActions = ({
   });
   const [isAdding, setIsAdding] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
+  const [hasAdded, setHasAdded] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [variants, setVariants] = useState<Variant[]>(initialVariants);
   const [isLoadingVariants, setIsLoadingVariants] = useState(true);
@@ -173,6 +174,7 @@ export const ProductActions = ({
       await addToCart(selectedVariant.id, quantity);
       flyToCart(addButton.current);
       setJustAdded(true);
+      setHasAdded(true);
       clearTimeout(addedTimer.current);
       addedTimer.current = setTimeout(() => setJustAdded(false), 2200);
     } catch (error) {
@@ -281,6 +283,11 @@ export const ProductActions = ({
           {buttonLabel}
         </button>
       </div>
+      {hasAdded && (
+        <p className="buy-box__next">
+          <a href="/shop/cart/">Zum Pilzkorb →</a>
+        </p>
+      )}
       {lowStock !== null && !isLoadingVariants && (
         <p className="buy-box__stock">Nur noch {lowStock} Stück da</p>
       )}

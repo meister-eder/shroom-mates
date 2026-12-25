@@ -4,26 +4,28 @@ heroImage: ../../assets/images/hero_rose_tasse.jpg
 heroTitle: Hi, wir sind die shroom-mates!
 teaserText: Edel- und Vitalpilze aus der Glasfabrik in Leipzig-Leutzsch. Frisch für dich oder dein Restaurant, als Growkit zum Selberziehen oder als handgemachte Tinktur. Alles selbst gezüchtet.
 heroEyebrow: "Edel- und Vitalpilze aus Leipzig-Leutzsch"
-heroPrimaryButton: "Alle Pilzsorten entdecken"
-heroSecondaryButton: "Growkit holen"
+heroPrimaryButton: "Zum Shop"
+heroSecondaryButton: "Unsere Pilze"
 heroMascotAlt: "Die shroom-mates-Maskottchen: ein Austernpilz und ein Lion's Mane"
 heroBubble: "Neu: Wir sind umgezogen, in die Glasfabrik Leutzsch!"
 steps:
   title: "Von der Spore bis zur Ernte"
-  intro: "Alles machen wir selbst, hier in Leutzsch. In vier Bildern:"
+  intro: "Alles machen wir selbst, hier in Leutzsch. In vier Schritten:"
   items:
     - title: "Substrat mischen"
-      text: "Unser Substrat mischen wir ausschließlich aus regionalen Bio-Rohstoffen. Unsere Lage in Leutzsch garantiert kurze Lieferwege."
+      text: "Unser Substrat mischen wir ausschließlich aus regionalen Bio-Rohstoffen. Die Lieferwege nach Leutzsch sind kurz."
     - title: "Beimpfen"
       text: "Von den Sporen bis zur Ernte machen wir alles selbst."
       image: "../../assets/images/fotos/labor-beimpfen.jpg"
       imageAlt: "Im Laborkittel mit einem Büschel Austernpilze"
     - title: "Wachsen lassen"
-      text: "Bei uns kannst du sehen, wo und wie deine Pilze wachsen. Von den Sporen bis zur Ernte machen wir alles selbst. Schau auf <a href='https://www.instagram.com/shroom_mates_le/'>Instagram</a> vorbei für unser daily business!"
+      text: "Bei uns kannst du sehen, wo und wie deine Pilze wachsen. Schau auf <a href='https://www.instagram.com/shroom_mates_le/'>Instagram</a> vorbei, da siehst du unseren Alltag."
       image: "../../assets/images/fotos/growraum.jpg"
       imageAlt: "Austernpilze und Lion's Mane im Growraum"
     - title: "Ernten & kompostieren"
       text: "Wir züchten ohne künstliche Zusätze. Unser Substrat wird nach der Ernte kompostiert und fließt zurück in den Kreislauf."
+      image: "../../assets/images/fotos/rosenseitling-bueschel.jpg"
+      imageAlt: "Erntereife Rosenseitlinge am Substratblock"
 products:
   title: "Such dir was aus"
   items:
@@ -40,7 +42,7 @@ products:
     - title: "Tinkturen"
       text: "Handgemacht, doppelt extrahiert."
       link: "/tinkturen/"
-      image: "../../assets/images/fotos/tinkturen-reishi.jpg"
+      image: "../../assets/images/tinkturen.jpeg"
       imageAlt: "Tinkturen Lion's Mane und Reishi mit Cordyceps"
 gastro:
   label: "Für Restaurants & Cafés"

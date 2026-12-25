@@ -26,7 +26,6 @@ const {
 } = Astro.props.data;
 
 // Kartonfarbe und Growkit-Link je Sorte (Schlüssel = Dateiname der Sorte)
-const GROWKIT_AUSTERN = "/shop/austernseitlinge-growkit/";
 const meta: Record<
   string,
   {
@@ -35,7 +34,11 @@ const meta: Record<
     kit?: string;
   }
 > = {
-  "rosa-austernpilze": { tone: "pink", tilt: -1.5, kit: GROWKIT_AUSTERN },
+  "rosa-austernpilze": {
+    tone: "pink",
+    tilt: -1.5,
+    kit: "/shop/rosenseitling-growkit/",
+  },
   "2025-11-17-lions-mane": {
     tone: "lavender",
     tilt: 1,
@@ -44,7 +47,7 @@ const meta: Record<
   "2025-11-17-white-pearl": {
     tone: "olive-soft",
     tilt: -1,
-    kit: GROWKIT_AUSTERN,
+    kit: "/shop/white-pearl-growkit/",
   },
   "2025-11-17-pioppino": { tone: "white", tilt: 1.5 },
   "2025-11-17-black-pearl": { tone: "mist", tilt: -1 },
