@@ -16,9 +16,13 @@ test("Header bleibt von 1024 bis 1920 px einzeilig", async ({ page }) => {
     const r = await page.evaluate(() => {
       const brand = document.querySelector<HTMLElement>(".site-header .brand");
       const items = [
-        ...document.querySelectorAll<HTMLElement>(".site-header .nav-links > li > a.nav-pill"),
+        ...document.querySelectorAll<HTMLElement>(
+          ".site-header .nav-links > li > a.nav-pill",
+        ),
       ];
-      const cart = document.querySelector<HTMLElement>(".site-header .header-cart");
+      const cart = document.querySelector<HTMLElement>(
+        ".site-header .header-cart",
+      );
       const tops = new Set(items.map((e) => e.offsetTop));
       const rects = items.map((e) => e.getBoundingClientRect());
       const cartRect = cart?.getBoundingClientRect();
@@ -31,7 +35,9 @@ test("Header bleibt von 1024 bis 1920 px einzeilig", async ({ page }) => {
         gap: cartVisible && last ? cartRect.left - last.right : 999,
         overflow: document.documentElement.scrollWidth > window.innerWidth,
         brandGap:
-          brand && rects[0] ? rects[0].left - brand.getBoundingClientRect().right : 999,
+          brand && rects[0]
+            ? rects[0].left - brand.getBoundingClientRect().right
+            : 999,
         fontSize: parseFloat(getComputedStyle(items[0]).fontSize),
       };
     });

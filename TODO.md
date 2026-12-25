@@ -35,7 +35,7 @@ IDs verweisen auf den Bericht.
 ## Recht & Inhalt (braucht euch, nicht Code)
 
 - [ ] Resend: Domain `shroom-mates.de` verifizieren (DNS bei Namecheap) und `RESEND_API_KEY` als Secret in `netcup-test` anlegen
-- [ ] Frische Pilze auf dem Testserver im Admin auf „Entwurf“ setzen (Lion's Mane, Pioppino, Black Pearl, White Pearl)
+- [x] Frische Pilze auf dem Testserver auf „Entwurf“ setzen (Lion's Mane, Pioppino, Black Pearl, White Pearl)
 - [ ] Website: frische Pilze „auf Anfrage“ → Kontaktformular verlinken
 
 - [ ] H4 AGB, Datenschutz, Widerruf im Shop sind Platzhalter (`[Name / Firma]`, `[Datum einfügen]`)

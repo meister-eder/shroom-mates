@@ -20,12 +20,10 @@ const PUBLISHABLE_KEY = import.meta.env.PUBLIC_MEDUSA_PUBLISHABLE_KEY as
 
 export class StoreApiError extends Error {
   status: number;
-  statusText: string;
-  constructor(message: string, status: number, statusText: string) {
+  constructor(message: string, status: number) {
     super(message);
     this.name = "StoreApiError";
     this.status = status;
-    this.statusText = statusText;
   }
 }
 
@@ -66,7 +64,7 @@ async function request<T>(
     } catch {
       // non-JSON error body: keep the status text
     }
-    throw new StoreApiError(message, res.status, res.statusText);
+    throw new StoreApiError(message, res.status);
   }
   return (await res.json()) as T;
 }

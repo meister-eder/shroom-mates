@@ -310,7 +310,7 @@ const growkits = Astro.props.growkits
 
   .kits__inner,
   .guide__inner {
-    max-width: var(--container, 1280px);
+    max-width: calc(var(--container) - 2 * var(--gutter));
     margin-inline: auto;
   }
 

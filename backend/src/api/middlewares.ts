@@ -5,6 +5,7 @@ import {
   type MedusaResponse,
   validateAndTransformBody,
 } from "@medusajs/framework/http";
+import { authRateLimit } from "./auth-rate-limit";
 import { MANUAL_PROVIDER_ID, manualPaymentAllowed } from "../lib/payment";
 import { withdrawalRateLimit } from "./store/withdrawals/rate-limit";
 import { CreateWithdrawalSchema } from "./store/withdrawals/validators";
@@ -34,6 +35,11 @@ function hideManualPayment(req: MedusaRequest, res: MedusaResponse, next: Medusa
 
 export default defineMiddlewares({
   routes: [
+    {
+      matcher: "/auth/*",
+      method: "POST",
+      middlewares: [authRateLimit],
+    },
     {
       matcher: "/store/withdrawals",
       method: "POST",

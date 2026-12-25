@@ -1,18 +1,19 @@
 import {
-  $cart,
-  $isCartLoading,
-  removeFromCart,
+  cartErrorText,
+  MAX_QUANTITY,
   updateLineItemQuantity,
 } from "@lib/stores/cart";
+import { $cart, $cartLoadFailed, $isCartLoading } from "@lib/stores/cart-state";
 import { convertToLocale } from "@lib/utils/money";
 import type { StoreCart } from "@medusajs/types";
 import { MatesEyes } from "@modules/common/components/MatesEyes";
 import { QtyStepper } from "@modules/common/components/QtyStepper";
 import { useStore } from "@nanostores/react";
 import { useState } from "react";
+import { CartLoadError } from "./CartLoadError";
 import { CartSkeleton } from "./CartSkeleton";
 
-/** Applies a quantity change (0 removes the line) and recomputes the item total. */
+/** Applies a quantity change (0 removes the line) and recomputes the subtotal. */
 const withQuantity = (
   cart: StoreCart,
   lineItemId: string,
@@ -25,38 +26,32 @@ const withQuantity = (
     (sum, item) => sum + (item.unit_price ?? 0) * (item.quantity ?? 0),
     0,
   );
-  return { ...cart, items, item_total: itemTotal } as StoreCart;
+  return { ...cart, items, original_item_total: itemTotal } as StoreCart;
 };
 
 export const CartPage = () => {
   const cart = useStore($cart);
   const isCartLoading = useStore($isCartLoading);
+  const loadFailed = useStore($cartLoadFailed);
   const [pending, setPending] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
 
-  // Optimistic: the cart atom changes immediately, the request syncs in the
-  // background and the previous cart is restored if it fails.
-  const run = async (
-    lineItemId: string,
-    quantity: number,
-    action: () => Promise<void>,
-  ) => {
-    const previous = $cart.get();
-    if (!previous) return;
+  // Optimistic: the cart changes immediately and the request follows. If it
+  // fails, the store reloads the cart from the server.
+  const setQuantity = async (lineItemId: string, quantity: number) => {
+    const current = $cart.get();
+    if (!current) return;
     setError("");
     setStatus(quantity <= 0 ? "Artikel entfernt." : "");
-    $cart.set(withQuantity(previous, lineItemId, quantity));
+    $cart.set(withQuantity(current, lineItemId, quantity));
     setPending((ids) => [...ids, lineItemId]);
     try {
-      await action();
+      await updateLineItemQuantity(lineItemId, quantity);
     } catch (err) {
       console.error("Failed to update cart:", err);
-      $cart.set(previous);
       setStatus("");
-      setError(
-        "Der Pilzkorb konnte nicht aktualisiert werden. Bitte versuche es erneut.",
-      );
+      setError(cartErrorText(err));
     } finally {
       setPending((ids) => {
         const index = ids.indexOf(lineItemId);
@@ -70,6 +65,9 @@ export const CartPage = () => {
 
   if (!cart && isCartLoading) {
     return <CartSkeleton />;
+  }
+  if (!cart && loadFailed) {
+    return <CartLoadError />;
   }
   const currencyCode = cart?.currency_code || "EUR";
 
@@ -156,22 +154,13 @@ export const CartPage = () => {
                               ? `${productTitle} entfernen`
                               : "Menge verringern"
                           }
-                          onDecrease={() =>
-                            run(item.id, quantity - 1, () =>
-                              updateLineItemQuantity(item.id, quantity - 1),
-                            )
-                          }
-                          onIncrease={() =>
-                            run(item.id, quantity + 1, () =>
-                              updateLineItemQuantity(item.id, quantity + 1),
-                            )
-                          }
+                          disableIncrease={quantity >= MAX_QUANTITY}
+                          onDecrease={() => setQuantity(item.id, quantity - 1)}
+                          onIncrease={() => setQuantity(item.id, quantity + 1)}
                         />
                         <button
                           type="button"
-                          onClick={() =>
-                            run(item.id, 0, () => removeFromCart(item.id))
-                          }
+                          onClick={() => setQuantity(item.id, 0)}
                           className="text-btn cartpage-remove"
                           aria-label={`${productTitle} aus dem Pilzkorb entfernen`}
                         >
@@ -199,7 +188,7 @@ export const CartPage = () => {
                 <span>Zwischensumme</span>
                 <span className="cartpage-sum-amount">
                   {convertToLocale({
-                    amount: cart?.item_total ?? 0,
+                    amount: cart?.original_item_total ?? cart?.item_total ?? 0,
                     currencyCode,
                   })}
                 </span>

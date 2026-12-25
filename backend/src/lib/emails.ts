@@ -51,6 +51,13 @@ const esc = (value: unknown) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
+/**
+ * Text typed by anyone who knows the form's URL, repeated in a mail from our
+ * domain: a zero-width space keeps mail clients from turning "evil.com" into a
+ * link.
+ */
+const unlinked = (value: string) => value.replace(/\.(?=\p{L}{2,})/gu, ".\u200b");
+
 const num = (v: Money) => Number(v ?? 0) || 0;
 
 const money = (amount: Money, currency: string) =>
@@ -257,7 +264,13 @@ const withdrawalStatement = (w: WithdrawalForEmail) =>
   } der Bestellung ${w.order_reference}.`;
 
 /** Receipt confirmation on a durable medium (§ 356a Abs. 4 BGB). */
-export function withdrawalReceivedEmail(w: WithdrawalForEmail): EmailContent {
+export function withdrawalReceivedEmail(withdrawal: WithdrawalForEmail): EmailContent {
+  const w = {
+    ...withdrawal,
+    name: unlinked(withdrawal.name),
+    items: withdrawal.items && unlinked(withdrawal.items),
+    message: withdrawal.message && unlinked(withdrawal.message),
+  };
   const receivedAt = formatReceivedAt(w.received_at);
   const subject = `Eingangsbestätigung Ihres Widerrufs – Bestellung ${w.order_reference}`;
   const statement = withdrawalStatement(w);
@@ -291,7 +304,14 @@ Diese E-Mail bestätigt nur den Eingang Ihrer Erklärung. Referenz: ${w.id}`;
 }
 
 /** Notification to the shop owners about a new withdrawal. */
-export function shopWithdrawalEmail(w: WithdrawalForEmail, adminOrderUrl?: string): EmailContent {
+export function shopWithdrawalEmail(
+  w: WithdrawalForEmail,
+  adminOrderUrl?: string,
+  confirmed = true,
+): EmailContent {
+  const confirmation = confirmed
+    ? "Die Eingangsbestätigung wurde automatisch an den Kunden gesendet."
+    : "ACHTUNG: Es ging KEINE Eingangsbestätigung an den Kunden (Limit gegen Missbrauch erreicht). Bitte von Hand bestätigen.";
   const subject = `↩️ Widerruf zu Bestellung ${w.order_reference}`;
   const receivedAt = formatReceivedAt(w.received_at);
   const html = layout(
@@ -300,12 +320,64 @@ export function shopWithdrawalEmail(w: WithdrawalForEmail, adminOrderUrl?: strin
      <p>Bestellung: ${esc(w.order_reference)}${adminOrderUrl ? ` · <a href="${esc(adminOrderUrl)}">Im Admin öffnen</a>` : " (nicht automatisch zugeordnet)"}<br>
      Name: ${esc(w.name)}<br>E-Mail: ${esc(w.email)}<br>
      Artikel: ${esc(w.items?.trim() || "gesamte Bestellung")}${w.message?.trim() ? `<br>Nachricht: ${esc(w.message.trim())}` : ""}</p>
-     <p style="font-size:13px;color:#6b6b6b;">Die Eingangsbestätigung wurde automatisch an den Kunden gesendet. Rückzahlung spätestens 14 Tage nach Eingang (bzw. nach Erhalt der Ware).</p>`,
+     <p style="font-size:13px;color:#6b6b6b;">${confirmation} Rückzahlung spätestens 14 Tage nach Eingang (bzw. nach Erhalt der Ware).</p>`,
   );
   const text = `Neuer Widerruf – eingegangen am ${receivedAt}
 Bestellung: ${w.order_reference}${adminOrderUrl ? ` (${adminOrderUrl})` : " (nicht automatisch zugeordnet)"}
 Name: ${w.name}
 E-Mail: ${w.email}
-Artikel: ${w.items?.trim() || "gesamte Bestellung"}${w.message?.trim() ? `\nNachricht: ${w.message.trim()}` : ""}`;
+Artikel: ${w.items?.trim() || "gesamte Bestellung"}${w.message?.trim() ? `\nNachricht: ${w.message.trim()}` : ""}
+${confirmation}`;
   return { subject, html, text };
+}
+
+/** A SumUp payment that was taken but has no order. */
+export type PaymentProblem = {
+  paymentId: string;
+  transactionCode: string;
+  amount: number;
+  currency: string;
+  refunded: boolean;
+  email: string | null;
+  firstName: string | null;
+};
+
+/** To the customer: paid, but the order failed and the money goes back. */
+export function paymentRefundedEmail(p: PaymentProblem): EmailContent {
+  const subject = "Deine Bestellung hat nicht geklappt, du bekommst dein Geld zurück";
+  const amount = money(p.amount, p.currency);
+  const hello = p.firstName ? `Hallo ${p.firstName},` : "Hallo,";
+  const what = `leider konnten wir deine Bestellung nicht abschließen, zum Beispiel weil ein Artikel in der Zwischenzeit ausverkauft war. Deine Zahlung über ${amount} haben wir automatisch erstattet. Je nach Bank dauert es ein paar Tage, bis der Betrag wieder auf deinem Konto ist.`;
+  const next =
+    "Du musst nichts weiter tun. Wenn du magst, bestell einfach noch einmal, oder antworte auf diese Mail, dann helfen wir dir.";
+  return {
+    subject,
+    html: layout(
+      subject,
+      `<p>${esc(hello)}</p><p>${esc(what)}</p><p>${esc(next)}</p>
+     <p>Tut uns leid!<br>Emmelie &amp; Tim von shroom-mates</p>`,
+    ),
+    text: `${hello}\n\n${what}\n\n${next}\n\nTut uns leid!\nEmmelie & Tim von shroom-mates`,
+  };
+}
+
+/** To the shop: a payment without an order. */
+export function shopPaymentAlertEmail(p: PaymentProblem): EmailContent {
+  const amount = money(p.amount, p.currency);
+  const subject = p.refunded
+    ? `Zahlung ohne Bestellung erstattet: ${amount}`
+    : `⚠️ Zahlung ohne Bestellung: ${amount}, bitte prüfen`;
+  const what = p.refunded
+    ? "Eine Zahlung ging ein, aber die Bestellung konnte nicht angelegt werden (z. B. ausverkauft). Das Geld wurde automatisch erstattet und der Kunde per Mail informiert."
+    : "Eine Zahlung ging ein, aber es gibt weder eine Bestellung noch eine Erstattung. Bitte im SumUp-Dashboard erstatten und den Kunden kontaktieren.";
+  const facts = [
+    `Kunde: ${p.email ?? "unbekannt"}`,
+    `SumUp-Transaktion: ${p.transactionCode || "unbekannt"}`,
+    `Medusa-Zahlung: ${p.paymentId}`,
+  ];
+  return {
+    subject,
+    html: layout(subject, `<p>${esc(what)}</p><p>${facts.map(esc).join("<br>")}</p>`),
+    text: `${what}\n\n${facts.join("\n")}`,
+  };
 }

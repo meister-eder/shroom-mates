@@ -3,6 +3,7 @@ export const prerender = false;
 
 import Layout from "@layouts/Layout.astro";
 import { getRegion } from "@lib/data/regions";
+import { markUnavailable, unavailable } from "@lib/unavailable";
 import { loadCatalog } from "@modules/store/catalog";
 import StoreCatalog from "@modules/store/components/StoreCatalog.astro";
 import { jsonLd } from "@shroom-mates/ui/json-ld";
@@ -10,13 +11,15 @@ import { jsonLd } from "@shroom-mates/ui/json-ld";
 const region = await getRegion();
 
 if (!region) {
-  return Astro.rewrite("/404/");
+  return unavailable(Astro.rewrite);
 }
 
 const catalog = await loadCatalog(region.id);
 const activeCategory = Astro.url.searchParams.get("kategorie") ?? "";
 
-if (!catalog.error) {
+if (catalog.error) {
+  markUnavailable(Astro.response);
+} else {
   Astro.response.headers.set(
     "Cache-Control",
     "public, max-age=60, stale-while-revalidate=600",

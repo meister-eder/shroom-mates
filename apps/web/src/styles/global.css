@@ -193,7 +193,7 @@ body.is-shop {
 }
 
 .input-field::placeholder {
-  color: #b0aca5;
+  color: var(--text-muted);
 }
 
 /* Select arrow */
@@ -287,7 +287,7 @@ select.input-field {
 
 /* ── Accessibility ──────────────────────────────────────────────────────── */
 body.is-shop *:focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--color-ink);
   outline-offset: 2px;
 }
 /* ── Final order block (overview, legal notice, button) ──────────────────── */

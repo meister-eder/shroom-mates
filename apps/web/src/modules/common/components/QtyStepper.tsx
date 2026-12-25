@@ -8,13 +8,15 @@ interface QtyStepperProps {
   label?: string;
   decreaseLabel?: string;
   increaseLabel?: string;
-  disabled?: boolean;
   disableDecrease?: boolean;
   disableIncrease?: boolean;
   size?: "sm" | "md" | "lg";
 }
 
-/** Pill stepper "− 1 +" (>= 44px touch targets). */
+/**
+ * Pill stepper "− 1 +" (>= 44px touch targets). aria-disabled instead of
+ * disabled: a focused button must keep the focus at the limit.
+ */
 export const QtyStepper = ({
   value,
   onDecrease,
@@ -22,7 +24,6 @@ export const QtyStepper = ({
   label = "Anzahl",
   decreaseLabel = "Menge verringern",
   increaseLabel = "Menge erhöhen",
-  disabled = false,
   disableDecrease = false,
   disableIncrease = false,
   size = "md",
@@ -35,8 +36,8 @@ export const QtyStepper = ({
   >
     <button
       type="button"
-      onClick={onDecrease}
-      disabled={disabled || disableDecrease}
+      onClick={() => !disableDecrease && onDecrease()}
+      aria-disabled={disableDecrease}
       aria-label={decreaseLabel}
     >
       <Icon name="minus" size={size === "lg" ? 22 : 18} />
@@ -47,8 +48,8 @@ export const QtyStepper = ({
     </span>
     <button
       type="button"
-      onClick={onIncrease}
-      disabled={disabled || disableIncrease}
+      onClick={() => !disableIncrease && onIncrease()}
+      aria-disabled={disableIncrease}
       aria-label={increaseLabel}
     >
       <Icon name="plus" size={size === "lg" ? 22 : 18} />

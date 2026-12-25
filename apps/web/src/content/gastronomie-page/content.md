@@ -31,7 +31,7 @@ sorten:
     image: "../../assets/images/fotos/pioppino.jpg"
     imageAlt: "Pioppino-Büschel"
   - title: "Saisonsorten"
-    description: "Wir experimentieren laufend mit neuen Sorten. Sprich uns an, wenn du etwas Bestimmtes suchst, sag Bescheid."
+    description: "Wir experimentieren laufend mit neuen Sorten. Sag Bescheid, wenn du etwas Bestimmtes suchst."
     image: "../../assets/images/fotos/black-pearl.jpg"
     imageAlt: "Black Pearl, eine Saisonsorte"
 vorteileTitle: "Warum shroom-mates?"

@@ -91,6 +91,11 @@
 	handle @umami {
 		reverse_proxy umami:3000
 	}
+	# Cart and checkout talk to the API host; the largest body the site itself
+	# takes is a CMS preview.
+	request_body {
+		max_size 300KB
+	}
 	handle {
 		reverse_proxy web:4321
 	}
@@ -106,15 +111,17 @@
 	# change with an Astro update; e2e/smoke/csp.spec.ts then fails and prints the new ones.
 	@site not path /admin /admin/* /shop/checkout /shop/checkout/*
 	header @site {
-		{$CSP_HEADER:Content-Security-Policy} "default-src 'self'; script-src 'self' 'sha256-QJZDUlo/qa5AJCrG6vHyWcatjwCeWidEHQfJc601lzw=' 'sha256-BF0290pkb3jxQsE7z00xR8Imp8X34FLC88L0lkMnrGw=' 'sha256-QzWFZi+FLIx23tnm9SBU4aEgx4x8DsuASP07mfqol/c=' 'sha256-0chmwFk0zaA528yFfGV7J9ppIpdfTPPULncDF3WG7Zs=' 'sha256-eIXWvAmxkr251LJZkjniEK5LcPF3NkapbJepohwYRIc=' 'sha256-Q2BPg90ZMplYY+FSdApNErhpWafg2hcRRbndmvxuL/Q=' https://gateway.sumup.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://api.{$DOMAIN} https://api.web3forms.com https://gateway.sumup.com; frame-src https://gateway.sumup.com https://www.google.com; font-src 'self'"
+		{$CSP_HEADER:Content-Security-Policy} "default-src 'self'; script-src 'self' 'sha256-QJZDUlo/qa5AJCrG6vHyWcatjwCeWidEHQfJc601lzw=' 'sha256-BF0290pkb3jxQsE7z00xR8Imp8X34FLC88L0lkMnrGw=' 'sha256-QzWFZi+FLIx23tnm9SBU4aEgx4x8DsuASP07mfqol/c=' 'sha256-0chmwFk0zaA528yFfGV7J9ppIpdfTPPULncDF3WG7Zs=' 'sha256-eIXWvAmxkr251LJZkjniEK5LcPF3NkapbJepohwYRIc=' 'sha256-Q2BPg90ZMplYY+FSdApNErhpWafg2hcRRbndmvxuL/Q=' https://gateway.sumup.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://api.{$DOMAIN} https://api.web3forms.com https://gateway.sumup.com; frame-src https://gateway.sumup.com https://www.google.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
 		X-Robots-Tag "{$ROBOTS_TAG:all}"
 	}
 
 	# Checkout: same policy plus 'unsafe-eval' for the SumUp card widget (it reported
-	# an unsafe-eval violation on staging). Only here, not site-wide.
+	# an unsafe-eval violation on staging). Only here, not site-wide. 3-D Secure shows the
+	# page of the customer's bank, whose domain can be any: hence frame-src https: and no
+	# form-action.
 	@checkout path /shop/checkout /shop/checkout/*
 	header @checkout {
-		{$CSP_HEADER:Content-Security-Policy} "default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-QJZDUlo/qa5AJCrG6vHyWcatjwCeWidEHQfJc601lzw=' 'sha256-BF0290pkb3jxQsE7z00xR8Imp8X34FLC88L0lkMnrGw=' 'sha256-QzWFZi+FLIx23tnm9SBU4aEgx4x8DsuASP07mfqol/c=' 'sha256-0chmwFk0zaA528yFfGV7J9ppIpdfTPPULncDF3WG7Zs=' 'sha256-eIXWvAmxkr251LJZkjniEK5LcPF3NkapbJepohwYRIc=' 'sha256-Q2BPg90ZMplYY+FSdApNErhpWafg2hcRRbndmvxuL/Q=' https://gateway.sumup.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://api.{$DOMAIN} https://api.web3forms.com https://gateway.sumup.com; frame-src https://gateway.sumup.com https://www.google.com; font-src 'self'"
+		{$CSP_HEADER:Content-Security-Policy} "default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-QJZDUlo/qa5AJCrG6vHyWcatjwCeWidEHQfJc601lzw=' 'sha256-BF0290pkb3jxQsE7z00xR8Imp8X34FLC88L0lkMnrGw=' 'sha256-QzWFZi+FLIx23tnm9SBU4aEgx4x8DsuASP07mfqol/c=' 'sha256-0chmwFk0zaA528yFfGV7J9ppIpdfTPPULncDF3WG7Zs=' 'sha256-eIXWvAmxkr251LJZkjniEK5LcPF3NkapbJepohwYRIc=' 'sha256-Q2BPg90ZMplYY+FSdApNErhpWafg2hcRRbndmvxuL/Q=' https://gateway.sumup.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://api.{$DOMAIN} https://api.web3forms.com https://gateway.sumup.com; frame-src https:; font-src 'self'; object-src 'none'; base-uri 'self'"
 		X-Robots-Tag "{$ROBOTS_TAG:all}"
 	}
 
@@ -147,6 +154,23 @@ shop.{$DOMAIN} {
 
 # ── Medusa Backend + Admin ───────────────────────────────────
 api.{$DOMAIN} {
+	import access_log
+
+	# The shop has no customer accounts: keep those endpoints closed (account
+	# spam, finding out which emails exist).
+	@accounts path /auth/customer /auth/customer/* /store/customers /store/customers/*
+	respond @accounts 404
+
+	# Admin exports (all orders with names and addresses) are written to
+	# /static/private-*, where Medusa serves them to anyone who guesses the name.
+	# Fetch exports from the uploads volume over SSH instead (DEPLOYMENT.md).
+	@private path /static/private-*
+	respond @private 404
+
+	# Uploads are product images: never let an SVG or HTML file run scripts here.
+	@static path /static/*
+	header @static >Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+
 	reverse_proxy medusa:9000
 	import security_headers DENY
 	header X-Robots-Tag "noindex, nofollow"

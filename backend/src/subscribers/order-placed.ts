@@ -1,10 +1,11 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework";
-import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils";
+import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 import {
   type OrderForEmail,
   orderPlacedEmail,
   shopNewOrderEmail,
 } from "../lib/emails";
+import { sendEmailsOnce } from "../lib/notify";
 
 export const ORDER_EMAIL_FIELDS = [
   "id",
@@ -28,7 +29,6 @@ export default async function orderPlacedHandler({
 }: SubscriberArgs<{ id: string }>) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER);
   const query = container.resolve(ContainerRegistrationKeys.QUERY);
-  const notifications = container.resolve(Modules.NOTIFICATION);
 
   const {
     data: [order],
@@ -56,6 +56,8 @@ export default async function orderPlacedHandler({
             template: "order-placed",
             content: orderPlacedEmail(emailOrder),
             data: { order_id: order.id },
+            // The event is retried when a mail fails; don't repeat sent ones.
+            idempotency_key: `order-placed:${order.id}`,
           },
         ]
       : []),
@@ -65,10 +67,11 @@ export default async function orderPlacedHandler({
       template: "shop-new-order",
       content: shopNewOrderEmail(emailOrder, adminUrl),
       data: { order_id: order.id },
+      idempotency_key: `shop-new-order:${order.id}`,
     },
   ];
 
-  await notifications.createNotifications(toSend);
+  await sendEmailsOnce(container, toSend);
 }
 
 export const config: SubscriberConfig = {

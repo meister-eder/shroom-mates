@@ -1,6 +1,7 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework";
-import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils";
+import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 import { dhlTrackingUrl, type OrderForEmail, shipmentEmail } from "../lib/emails";
+import { sendEmailsOnce } from "../lib/notify";
 import { ORDER_EMAIL_FIELDS } from "./order-placed";
 
 /**
@@ -16,7 +17,6 @@ export default async function shipmentCreatedHandler({
 
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER);
   const query = container.resolve(ContainerRegistrationKeys.QUERY);
-  const notifications = container.resolve(Modules.NOTIFICATION);
 
   const {
     data: [fulfillment],
@@ -40,13 +40,16 @@ export default async function shipmentCreatedHandler({
       url: l!.tracking_url?.startsWith("http") ? l!.tracking_url : dhlTrackingUrl(l!.tracking_number),
     }));
 
-  await notifications.createNotifications({
-    to: order.email,
-    channel: "email",
-    template: "shipment-created",
-    content: shipmentEmail(order, tracking),
-    data: { order_id: order.id, fulfillment_id: data.id },
-  });
+  await sendEmailsOnce(container, [
+    {
+      to: order.email,
+      channel: "email",
+      template: "shipment-created",
+      content: shipmentEmail(order, tracking),
+      data: { order_id: order.id, fulfillment_id: data.id },
+      idempotency_key: `shipment-created:${data.id}`,
+    },
+  ]);
 }
 
 export const config: SubscriberConfig = {

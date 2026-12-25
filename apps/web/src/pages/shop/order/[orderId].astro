@@ -3,14 +3,22 @@ export const prerender = false;
 
 import Layout from "@layouts/Layout.astro";
 import { retrieveOrder } from "@lib/data/orders";
+import { unavailable } from "@lib/unavailable";
 import { OrderConfirmedPage } from "@modules/order/components/OrderConfirmedPage";
 
 const { orderId } = Astro.params;
 
-const order = orderId ? await retrieveOrder(orderId) : null;
+let order: Awaited<ReturnType<typeof retrieveOrder>>;
+try {
+  order = orderId ? await retrieveOrder(orderId) : null;
+} catch {
+  return unavailable(Astro.rewrite);
+}
 if (!order) {
   return Astro.rewrite("/404/");
 }
+// Name and address: never keep a copy.
+Astro.response.headers.set("Cache-Control", "private, no-store");
 ---
 
 <Layout shop title="Bestellung bestätigt" description="Deine Bestellung wurde bestätigt." noindex wide>

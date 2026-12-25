@@ -5,6 +5,19 @@ Quellen: Code-Durchsicht plus Dogfood-Test auf staging.shroom-mates.de.
 
 `[x]` = in diesem Stand erledigt, `[ ]` = offen. **B** = Launch-Blocker.
 
+## 0. Audit Dezember 2026
+
+Behoben auf `audit/shop-hardening` (Details in den Commits). Offen, braucht Menschen oder Serverzugriff:
+
+- [ ] **B** `medusa-payment-sumup` 0.2.2 auf npm veröffentlichen, dann im Backend statt des Git-Commits pinnen.
+- [ ] **B** SumUp-Testzahlung auf Staging inkl. 3-D Secure (Karte 4200 0000 0000 0042) und danach eine Erstattung im Admin.
+- [ ] **B** Backups: Cron laut `DEPLOYMENT.md` einrichten, Kopie außerhalb des Servers, eine Wiederherstellung testen.
+- [ ] Alte Admin-Exporte im Upload-Volume löschen (siehe `DEPLOYMENT.md`, Order exports).
+- [ ] Secret `DEPLOY_KNOWN_HOSTS` anlegen.
+- [ ] CMS (`/admin/`) auf eigene Subdomain legen (Trennung vom Shop).
+- [ ] Vor dem Launch Testbestellungen und Testkunden aus der Datenbank entfernen (Go-live nutzt die Staging-Volumes).
+- [ ] Getrockneter Pilz-Mix hat keinen Preis und Tippfehler im Text.
+
 ## 1. Zahlung & Checkout
 
 - [x] **B** SumUp-Kartenformular blieb leer („Locale error“): CSP `connect-src` erlaubte `gateway.sumup.com` nicht, das Widget lädt seine Locale-JSON per fetch von dort. Im `Caddyfile` ergänzt (Site- und Checkout-Policy). → Nach Deploy erneut testen.
@@ -52,7 +65,8 @@ Alle vier Seiten zeigen den „Entwurf“-Banner, solange `<mark class="legal-op
 - [x] Google-Maps-Link (Kontakt, Über uns) zeigt auf den verifizierten Ort; TODO in `LocationInfo.astro` erledigt.
 - [ ] **B** Resend: Domain `shroom-mates.de` verifizieren (DNS), `RESEND_API_KEY` als Secret. Bestätigungs-, Shop- und Versandmail mit echter Adresse testen.
 - [ ] Widerrufsformular und Kontaktformular einmal echt absenden.
-- [ ] Frische Pilze im Admin als Entwurf bzw. „auf Anfrage“ (Lion's Mane, Pioppino, Black Pearl, White Pearl); Website-Link zum Kontaktformular.
+- [x] Frische Pilze (Lion's Mane, Pioppino, Black Pearl, White Pearl) sind Entwürfe, per Einmal-Skript beim Deploy.
+- [ ] Website-Link „auf Anfrage“ zum Kontaktformular.
 - [ ] Mobil-Ansicht, Performance, Security-Header auf Staging prüfen (Dogfood nicht getestet).
 - [ ] **B** Launch: `shop` nach `main` mergen, Produktions-Deploy einrichten (heute deployt `deploy-server.yml` nur Staging), Live-Domain, `ROBOTS_TAG` ohne noindex.
 - [ ] `/ueber-uns/` ist jetzt in der Navigation; TODO.md L2 abhaken.

@@ -3,58 +3,32 @@ import type {
   MedusaRequest,
   MedusaResponse,
 } from "@medusajs/framework/http";
+import { clientKey, createLimiter } from "../../rate-limit";
 
-const WINDOW_MS = 60 * 60 * 1000;
-const MAX_PER_IP = 10;
+const MAX_PER_CLIENT = 10;
 const MAX_PER_EMAIL = 3;
+const MAX_CONFIRMATIONS = 50;
 
-const hits = new Map<string, number[]>();
+const allow = createLimiter(60 * 60 * 1000);
 
-/** Records a hit for `key` and returns whether it is still within `max`. */
-function allow(key: string, max: number, now: number) {
-  const recent = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
-  recent.push(now);
-  hits.set(key, recent);
-  return recent.length <= max;
-}
-
-/**
- * Client IP behind Caddy. Caddy replaces any client-sent X-Forwarded-For
- * (no trusted proxies configured), so the last entry is the real client.
- */
-function clientIp(req: MedusaRequest) {
-  const forwarded = req.headers["x-forwarded-for"];
-  const list = (Array.isArray(forwarded) ? forwarded.join(",") : forwarded ?? "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  return list.at(-1) || req.ip || "unknown";
-}
+/** a+x@b.de and a@b.de reach the same inbox. */
+const inbox = (email: string) => email.trim().toLowerCase().replace(/\+[^@]*(?=@)/, "");
 
 /**
  * Every withdrawal sends an email to the address given, so cap how often one
- * client and one recipient can trigger it. In-memory: resets on restart and
- * is per instance, which is enough for a single backend container.
+ * client and one recipient can trigger it.
  */
 export function withdrawalRateLimit(
   req: MedusaRequest,
   res: MedusaResponse,
   next: MedusaNextFunction,
 ) {
-  const now = Date.now();
-  if (hits.size > 10_000) {
-    for (const [key, times] of hits) {
-      if (times.every((t) => now - t >= WINDOW_MS)) hits.delete(key);
-    }
-  }
+  const email = inbox(String((req.body as { email?: unknown })?.email ?? ""));
+  const ok =
+    allow(`client:${clientKey(req)}`, MAX_PER_CLIENT) &&
+    (!email || allow(`email:${email}`, MAX_PER_EMAIL));
 
-  const email = String((req.body as { email?: unknown })?.email ?? "")
-    .trim()
-    .toLowerCase();
-  const okIp = allow(`ip:${clientIp(req)}`, MAX_PER_IP, now);
-  const okEmail = !email || allow(`email:${email}`, MAX_PER_EMAIL, now);
-
-  if (!okIp || !okEmail) {
+  if (!ok) {
     res.status(429).json({
       type: "not_allowed",
       message:
@@ -64,3 +38,10 @@ export function withdrawalRateLimit(
   }
   next();
 }
+
+/**
+ * Shop-wide cap for confirmations to customers, so a distributed flood can't
+ * use up the email quota that order confirmations need. The declaration is
+ * stored and the shop notified either way.
+ */
+export const confirmationAllowed = () => allow("confirmations", MAX_CONFIRMATIONS);

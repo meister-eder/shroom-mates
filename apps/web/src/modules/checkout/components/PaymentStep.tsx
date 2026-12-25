@@ -1,175 +1,65 @@
-import { goToOrderConfirmation } from "@lib/checkout/order-handoff";
 import {
   formatProviderName,
   isSumUpProvider,
   isTestProvider,
 } from "@lib/checkout/payment-providers";
 import { storeApi } from "@lib/store-api";
-import { initPaymentSession, placeOrder } from "@lib/stores/cart";
 import { convertToLocale } from "@lib/utils/money";
 import type { StoreCart, StorePaymentProvider } from "@medusajs/types";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { usePayment } from "../use-payment";
 import { ERROR_CLASS } from "./AddressFields";
-import { CheckoutStep } from "./CheckoutStep";
+import { CheckoutStep, focusStep } from "./CheckoutStep";
 import { OptionCard } from "./OptionCard";
 import { OrderReview } from "./OrderReview";
-import {
-  type SumUpCardHandle,
-  type SumUpResponseType,
-  SumUpWidget,
-} from "./SumUpWidget";
+import { type SumUpCardHandle, SumUpWidget } from "./SumUpWidget";
 
 interface PaymentStepProps {
   cart: StoreCart;
   mode: "edit" | "inactive";
+  /** While true the other steps must not be editable. */
+  onBusyChange: (busy: boolean) => void;
 }
 
-const ORDER_FAILED =
-  "Bestellung konnte nicht aufgegeben werden. Bitte versuche es erneut.";
-
-export const PaymentStep = ({ cart, mode }: PaymentStepProps) => {
-  const [paymentProviders, setPaymentProviders] = useState<
-    StorePaymentProvider[]
-  >([]);
-  const [selectedProviderId, setSelectedProviderId] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [isPlacing, setIsPlacing] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [paymentFailed, setPaymentFailed] = useState(false);
-  const [error, setError] = useState("");
+export const PaymentStep = ({ cart, mode, onBusyChange }: PaymentStepProps) => {
+  const active = mode === "edit";
+  const [providers, setProviders] = useState<StorePaymentProvider[] | null>(
+    null,
+  );
+  const [providersFailed, setProvidersFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [sumupCard, setSumupCard] = useState<SumUpCardHandle | null>(null);
+  const payment = usePayment(cart, active);
+  const { providerId, session, phase, error, busy } = payment;
 
-  const sessions = cart.payment_collection?.payment_sessions ?? [];
-  const session = sessions.find((s) => s.provider_id === selectedProviderId);
-  const isSumUp = isSumUpProvider(selectedProviderId);
-  const sumupCheckoutId =
-    isSumUp && !isSaving
-      ? (session?.data?.id as string | undefined)
-      : undefined;
+  const isSumUp = isSumUpProvider(providerId);
+  const sumupCheckoutId = isSumUp
+    ? (session?.data?.id as string | undefined)
+    : undefined;
+  const canOrder = phase === "ready" && !!session && (!isSumUp || !!sumupCard);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: läuft bewusst nur bei den genannten Abhängigkeiten
+  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt löst das erneute Laden aus
   useEffect(() => {
-    if (mode !== "edit") return;
-
-    const fetchProviders = async () => {
-      setIsLoading(true);
-      setError("");
-      try {
-        const { payment_providers } =
-          await storeApi.payment.listPaymentProviders({
-            region_id: cart.region_id!,
-          });
-        setPaymentProviders(payment_providers);
-
-        const existingProviderId = sessions[0]?.provider_id;
-        if (existingProviderId) {
-          setSelectedProviderId((current) => current || existingProviderId);
-        }
-      } catch (err) {
+    if (!active) return;
+    let cancelled = false;
+    setProvidersFailed(false);
+    storeApi.payment
+      .listPaymentProviders({ region_id: cart.region_id ?? "" })
+      .then(({ payment_providers }) => {
+        if (!cancelled) setProviders(payment_providers);
+      })
+      .catch((err) => {
         console.error("Failed to load payment providers:", err);
-        setError(
-          "Zahlungsoptionen konnten nicht geladen werden. Bitte versuche es erneut.",
-        );
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchProviders();
-  }, [mode, cart.region_id]);
-
-  const startSession = useCallback(async (providerId: string) => {
-    setIsSaving(true);
-    setPaymentFailed(false);
-    setError("");
-    try {
-      await initPaymentSession(providerId, {
-        redirectUrl: `${window.location.origin}/shop/checkout/complete/`,
+        if (!cancelled) setProvidersFailed(true);
       });
-      return true;
-    } catch (err) {
-      console.error("Failed to initialize payment session:", err);
-      setError(
-        "Zahlungsmethode konnte nicht gesetzt werden. Bitte versuche es erneut.",
-      );
-      return false;
-    } finally {
-      setIsSaving(false);
-    }
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [active, cart.region_id, attempt]);
 
-  const handleProviderChange = async (providerId: string) => {
-    if (isSaving) return;
-    const previous = selectedProviderId;
-    setSelectedProviderId(providerId);
-    if (!(await startSession(providerId))) setSelectedProviderId(previous);
-  };
+  useEffect(() => onBusyChange(busy), [busy, onBusyChange]);
 
-  // Medusa deletes payment sessions whenever the cart total changes (shipping
-  // method, quantities). Re-create the session for the selected provider so
-  // the step doesn't get stuck without a checkout. Once per provider + total
-  // to avoid retry loops when initialisation fails.
-  const autoInitKey = useRef<string | null>(null);
-  useEffect(() => {
-    if (mode !== "edit" || !selectedProviderId || session || isSaving) return;
-    const key = `${selectedProviderId}:${cart.total}`;
-    if (autoInitKey.current === key) return;
-    autoInitKey.current = key;
-    startSession(selectedProviderId);
-  }, [mode, selectedProviderId, session, isSaving, cart.total, startSession]);
-
-  const completeOrder = async (pendingPaymentRetries = 0) => {
-    setIsPlacing(true);
-    setError("");
-    try {
-      const result = await placeOrder(cart.id, { pendingPaymentRetries });
-      if (result.type === "order") {
-        goToOrderConfirmation(result.order);
-        return; // keep the "placing" state while navigating away
-      }
-      setError(
-        result.type === "pending"
-          ? "Deine Zahlung wird noch bestätigt. Bitte lade die Seite in einem Moment neu."
-          : result.message || ORDER_FAILED,
-      );
-    } catch (err) {
-      console.error("Failed to place order:", err);
-      setError(ORDER_FAILED);
-    }
-    setIsPlacing(false);
-  };
-
-  const handleSumUpResponse = (
-    type: SumUpResponseType,
-    body: Record<string, unknown>,
-  ) => {
-    switch (type) {
-      case "sent":
-      case "auth-screen":
-        setIsProcessing(true);
-        setError("");
-        break;
-      case "success":
-        setIsProcessing(false);
-        // SumUp may report success slightly before the checkout is PAID.
-        completeOrder(3);
-        break;
-      case "error":
-      case "fail":
-        console.warn(`SumUp payment ${type}:`, body);
-        setIsProcessing(false);
-        setPaymentFailed(true);
-        setError(
-          type === "fail"
-            ? "Zahlung abgebrochen oder abgelaufen."
-            : "Zahlung fehlgeschlagen.",
-        );
-        break;
-    }
-  };
-
-  if (mode === "inactive") {
+  if (!active) {
     return (
       <>
         <CheckoutStep number={3} title="Zahlung" state="inactive" />
@@ -178,11 +68,6 @@ export const PaymentStep = ({ cart, mode }: PaymentStepProps) => {
     );
   }
 
-  const errorMessage = error && (
-    <p className={`${ERROR_CLASS} checkout-error--spaced`} role="alert">
-      {error}
-    </p>
-  );
   const orderTotal = convertToLocale({
     amount: cart.total ?? 0,
     currencyCode: cart.currency_code || "EUR",
@@ -191,24 +76,40 @@ export const PaymentStep = ({ cart, mode }: PaymentStepProps) => {
   return (
     <>
       <CheckoutStep number={3} title="Zahlung" state="active">
-        {isLoading && (
+        {!providers && !providersFailed && (
           <p className="checkout-note">Zahlungsoptionen werden geladen...</p>
         )}
 
-        {!isLoading && paymentProviders.length === 0 && !error && (
+        {!providers && providersFailed && (
+          <>
+            <p className={`${ERROR_CLASS} checkout-error--spaced`} role="alert">
+              Zahlungsoptionen konnten nicht geladen werden.
+            </p>
+            <button
+              type="button"
+              onClick={() => setAttempt((a) => a + 1)}
+              className="btn btn--secondary btn--block"
+            >
+              Erneut versuchen
+            </button>
+          </>
+        )}
+
+        {providers?.length === 0 && (
           <p className="checkout-note">Keine Zahlungsoptionen verfügbar.</p>
         )}
 
-        {!isLoading && paymentProviders.length > 0 && (
-          <div className="checkout-options">
-            {paymentProviders.map((provider) => (
+        {!!providers?.length && (
+          <fieldset className="checkout-options">
+            <legend className="sr-only">Zahlungsart</legend>
+            {providers.map((provider) => (
               <OptionCard
                 key={provider.id}
                 name="payment_provider"
                 value={provider.id}
-                checked={selectedProviderId === provider.id}
-                disabled={isSaving || isPlacing || isProcessing}
-                onSelect={handleProviderChange}
+                checked={providerId === provider.id}
+                disabled={busy}
+                onSelect={payment.select}
               >
                 {formatProviderName(provider.id)}
                 {isTestProvider(provider.id) && (
@@ -216,45 +117,42 @@ export const PaymentStep = ({ cart, mode }: PaymentStepProps) => {
                 )}
               </OptionCard>
             ))}
-          </div>
+          </fieldset>
         )}
 
-        {isSumUp && (
+        {isSumUp && phase !== "failed" && (
           <div className="pay-box">
-            {isSaving || (!sumupCheckoutId && !error) ? (
-              <p className="text-muted">Zahlung wird initialisiert...</p>
+            {sumupCheckoutId &&
+            (phase === "ready" || phase === "processing") ? (
+              <SumUpWidget
+                key={sumupCheckoutId}
+                checkoutId={sumupCheckoutId}
+                onResponse={payment.onSumUpResponse}
+                onReady={setSumupCard}
+                onLoadError={payment.onWidgetError}
+              />
             ) : (
-              sumupCheckoutId &&
-              !paymentFailed && (
-                <SumUpWidget
-                  key={sumupCheckoutId}
-                  checkoutId={sumupCheckoutId}
-                  onResponse={handleSumUpResponse}
-                  onReady={setSumupCard}
-                  onLoadError={() =>
-                    setError(
-                      "Zahlungswidget konnte nicht geladen werden. Bitte Seite neu laden.",
-                    )
-                  }
-                />
-              )
+              <p className="text-muted">
+                {phase === "checking"
+                  ? "Wir prüfen den Stand deiner Zahlung…"
+                  : phase === "done"
+                    ? "Bestellung wird aufgegeben…"
+                    : "Zahlung wird initialisiert..."}
+              </p>
             )}
-            {isProcessing && (
+            {phase === "processing" && (
               <p className="pay-status">Zahlung wird verarbeitet…</p>
             )}
-            {isPlacing && (
-              <p className="pay-status">Bestellung wird aufgegeben…</p>
-            )}
           </div>
         )}
 
-        {!selectedProviderId && errorMessage}
-
-        {isSumUp && paymentFailed && (
+        {phase === "failed" && (
           <button
             type="button"
-            onClick={() => startSession(selectedProviderId)}
-            disabled={isSaving}
+            onClick={() => {
+              focusStep(3);
+              payment.restart();
+            }}
             className="btn btn--secondary btn--block pay-retry"
           >
             Neue Zahlung starten
@@ -265,11 +163,11 @@ export const PaymentStep = ({ cart, mode }: PaymentStepProps) => {
       <CheckoutStep
         number={4}
         title="Prüfen & bestellen"
-        state={selectedProviderId ? "active" : "inactive"}
+        state={providerId ? "active" : "inactive"}
       >
-        {selectedProviderId && (
+        {providerId && (
           <div className="review-grid">
-            <OrderReview cart={cart} />
+            <OrderReview cart={cart} locked={busy} />
 
             <p className="review-legal">
               Es gelten unsere{" "}
@@ -323,24 +221,28 @@ export const PaymentStep = ({ cart, mode }: PaymentStepProps) => {
               </span>
             </a>
 
-            {errorMessage}
+            {error && (
+              <p
+                className={`${ERROR_CLASS} checkout-error--spaced`}
+                role="alert"
+              >
+                {error}
+              </p>
+            )}
 
             {/* One binding button for every payment method (§ 312j Abs. 3 BGB).
                 For SumUp it submits the card widget, whose own button is hidden. */}
             <button
               type="button"
-              disabled={
-                !session ||
-                isSaving ||
-                isPlacing ||
-                isProcessing ||
-                paymentFailed ||
-                (isSumUp && !sumupCard)
-              }
-              onClick={() => (isSumUp ? sumupCard?.submit() : completeOrder())}
+              aria-disabled={!canOrder}
+              onClick={() => {
+                if (!canOrder) return;
+                if (isSumUp) sumupCard?.submit();
+                else payment.placeOrder();
+              }}
               className="btn btn--primary btn--block btn--flat"
             >
-              {isPlacing || isProcessing
+              {busy && phase !== "starting"
                 ? "Wird verarbeitet..."
                 : `Zahlungspflichtig bestellen · ${orderTotal}`}
             </button>

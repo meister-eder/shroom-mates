@@ -3,8 +3,8 @@ FROM oven/bun:1-alpine AS deps
 
 WORKDIR /app
 
-COPY backend/package.json backend/package-lock.json* backend/bun.lock* ./
-RUN bun install
+COPY backend/package.json backend/bun.lock ./
+RUN bun install --frozen-lockfile
 
 # ── Stage 2: Build with Node.js (Medusa tools require Node) ──
 FROM node:22-alpine AS builder

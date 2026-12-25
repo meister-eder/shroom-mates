@@ -1,4 +1,3 @@
-import mdx from "@astrojs/mdx";
 import node from "@astrojs/node";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
@@ -11,9 +10,19 @@ const { PUBLIC_MEDUSA_BACKEND_URL } = loadEnv(
   "",
 );
 
-const medusaBackendDomain = PUBLIC_MEDUSA_BACKEND_URL
-  ? new URL(PUBLIC_MEDUSA_BACKEND_URL).hostname
-  : undefined;
+// The only remote images /_image may load: uploads of our own Medusa, by its
+// public address and by MEDUSA_INTERNAL_URL (server-side fetches in Docker).
+const medusaUploads = [PUBLIC_MEDUSA_BACKEND_URL, "http://medusa:9000"]
+  .filter((url) => !!url)
+  .map((url) => {
+    const { protocol, hostname, port } = new URL(url);
+    return {
+      protocol: protocol.slice(0, -1),
+      hostname,
+      port,
+      pathname: "/static/**",
+    };
+  });
 
 // https://astro.build/config
 export default defineConfig({
@@ -33,10 +42,12 @@ export default defineConfig({
   },
   adapter: node({
     mode: "standalone",
+    // The app only receives CMS preview data (limit in pages/vorschau/render.ts);
+    // the adapter's default is 1 GB.
+    bodySizeLimit: 512 * 1024,
   }),
   integrations: [
     react(),
-    mdx(),
     sitemap({
       // The shop sitemap (products from Medusa) is an SSR endpoint.
       customSitemaps: ["https://shroom-mates.de/sitemap.xml"],
@@ -76,16 +87,10 @@ export default defineConfig({
   },
   image: {
     service: {
-      entrypoint: "astro/assets/services/sharp",
+      entrypoint: "./src/lib/image-service.ts",
       config: { quality: 85 },
     },
     breakpoints: [320, 640, 768, 1024, 1280, 1600],
-    domains: [
-      ...(medusaBackendDomain ? [medusaBackendDomain] : []),
-      "api.shroom-mates.de",
-      "localhost",
-      // MEDUSA_INTERNAL_URL host (server-side image fetches in Docker)
-      "medusa",
-    ],
+    remotePatterns: medusaUploads,
   },
 });

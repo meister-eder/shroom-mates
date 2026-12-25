@@ -17,7 +17,7 @@
     "@medusajs/cli": "2.13.1",
     "@medusajs/framework": "2.13.1",
     "@medusajs/medusa": "2.13.1",
-    "medusa-payment-sumup": "0.2.1"
+    "medusa-payment-sumup": "github:meister-eder/medusa-payment-sumup#2594a7afed83b7195c2fa2bf77f9f133c390250e"
   },
   "devDependencies": {
     "@medusajs/test-utils": "2.13.1",

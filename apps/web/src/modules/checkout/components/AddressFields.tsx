@@ -58,7 +58,7 @@ export const AddressFields = ({
           <input
             id={`${prefix}-firstName`}
             type="text"
-            autoComplete="given-name"
+            autoComplete={`${prefix} given-name`}
             {...register(f("firstName"))}
             aria-invalid={errors.firstName ? true : undefined}
             aria-describedby={
@@ -76,7 +76,7 @@ export const AddressFields = ({
           <input
             id={`${prefix}-lastName`}
             type="text"
-            autoComplete="family-name"
+            autoComplete={`${prefix} family-name`}
             {...register(f("lastName"))}
             aria-invalid={errors.lastName ? true : undefined}
             aria-describedby={
@@ -98,7 +98,7 @@ export const AddressFields = ({
           <input
             id={`${prefix}-address`}
             type="text"
-            autoComplete="street-address"
+            autoComplete={`${prefix} street-address`}
             {...register(f("address"))}
             aria-invalid={errors.address ? true : undefined}
             aria-describedby={
@@ -121,7 +121,7 @@ export const AddressFields = ({
             id={`${prefix}-postalCode`}
             type="text"
             inputMode="numeric"
-            autoComplete="postal-code"
+            autoComplete={`${prefix} postal-code`}
             {...register(f("postalCode"))}
             aria-invalid={errors.postalCode ? true : undefined}
             aria-describedby={
@@ -139,7 +139,7 @@ export const AddressFields = ({
           <input
             id={`${prefix}-city`}
             type="text"
-            autoComplete="address-level2"
+            autoComplete={`${prefix} address-level2`}
             {...register(f("city"))}
             aria-invalid={errors.city ? true : undefined}
             aria-describedby={errors.city ? `${prefix}-city-error` : undefined}
@@ -158,7 +158,7 @@ export const AddressFields = ({
           <label htmlFor={`${prefix}-country`}>Land *</label>
           <select
             id={`${prefix}-country`}
-            autoComplete="country"
+            autoComplete={`${prefix} country`}
             {...register(f("country"))}
             aria-invalid={errors.country ? true : undefined}
             aria-describedby={
@@ -187,7 +187,7 @@ export const AddressFields = ({
           <input
             id={`${prefix}-province`}
             type="text"
-            autoComplete="address-level1"
+            autoComplete={`${prefix} address-level1`}
             {...register(f("province"))}
           />
         </div>
@@ -202,7 +202,7 @@ export const AddressFields = ({
           <input
             id={`${prefix}-company`}
             type="text"
-            autoComplete="organization"
+            autoComplete={`${prefix} organization`}
             {...register(f("company"))}
           />
         </div>

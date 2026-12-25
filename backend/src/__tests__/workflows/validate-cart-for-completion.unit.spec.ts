@@ -11,6 +11,8 @@ const session = (over: Record<string, unknown> = {}) => ({
 
 const cart = (over: Record<string, unknown> = {}, sessions: unknown[] = [session()]) => ({
   items: [{ id: "i1" }],
+  email: "test@example.com",
+  shipping_address: { address_1: "Teststr. 1", postal_code: "04179", city: "Leipzig" },
   total: 1000,
   currency_code: "EUR",
   payment_collection: {
@@ -65,11 +67,20 @@ describe("validateCartForCompletion", () => {
       { raw_total: { value: "10", precision: 20 } },
       [session({ raw_amount: { value: "10", precision: 20 } })],
     );
-    c.payment_collection.raw_amount = { value: "10", precision: 20 } as never;
+    (c.payment_collection as Record<string, unknown>).raw_amount = { value: "10", precision: 20 };
     expect(() => run(c)).not.toThrow();
   });
 
   it("accepts the happy path", () => {
     expect(() => run(cart())).not.toThrow();
+  });
+
+  it("never rejects a completed cart (that would refund an existing order)", () => {
+    expect(() => run(cart({ completed_at: new Date(), items: [], total: 1 }))).not.toThrow();
+  });
+
+  it("rejects a cart without email or shipping address", () => {
+    expect(() => run(cart({ email: null }))).toThrow();
+    expect(() => run(cart({ shipping_address: null }))).toThrow();
   });
 });

@@ -17,6 +17,12 @@ const redisModules =
           resolve: "@medusajs/medusa/event-bus-redis",
           options: {
             redisUrl: process.env.REDIS_URL,
+            // Default is a single attempt: one Resend timeout would lose the
+            // order confirmation. Mails carry idempotency keys.
+            jobOptions: {
+              attempts: 5,
+              backoff: { type: "exponential", delay: 10_000 },
+            },
           },
         },
         {
@@ -37,6 +43,11 @@ module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
     databaseLogging: !isProduction,
+    // Admin sessions; without it they live in memory and end with every deploy.
+    redisUrl: isProduction ? process.env.REDIS_URL : undefined,
+    // The admin is served from this origin. Medusa's production default is
+    // SameSite=None without any CSRF check.
+    cookieOptions: { sameSite: "lax" },
     http: {
       storeCors: process.env.STORE_CORS!,
       adminCors: process.env.ADMIN_CORS!,

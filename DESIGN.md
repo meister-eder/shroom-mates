@@ -45,8 +45,9 @@ Wird im Code direkt etwas am Design geändert (Farbe, Abstand, Komponente), das 
 - Der Warenkorb heißt „Pilzkorb“ und hat ein Korb-Icon (kein Einkaufswagen).
 - Bei Widersprüchen innerhalb des Design Systems gilt der Canvas (konkreter); Widerspruch im Design System notieren und dort klären.
 
-## Bewusst abweichend (Stand 2026-10-19)
+## Bewusst abweichend (Stand 2026-12-25)
 
 - Produktseite: zweite Statuspille aus dem Board fehlt (kein Datenfeld im Produkt); „So einfach geht's“-Schritte generisch statt sortenspezifisch; Band und „Passt dazu“ auch mobil sichtbar.
 - Kasse: Adressfelder um Land, Bundesland, Firma, Telefon erweitert; SumUp-Widget statt Board-Platzhalter.
+- Kontrast (WCAG AA, Dezember 2026): aktiver Filter-Chip und Karte „Ganze Anleitung“ sind ink statt orange (cream auf orange nur 3,3:1), Fokusrahmen im Shop ink, `stone`-Flächen mit Text nutzen `lilac-deep`. Im Design System nachziehen.
 - Für Warenkorb, Kasse und Bestätigung mobil sowie `checkout/complete` gibt es keine Boards.
