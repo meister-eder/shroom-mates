@@ -1,10 +1,10 @@
 ---
 title: "Pilztinkturen & Pilzextrakte aus Leipzig kaufen | shroom-mates"
-description: "Handgemachte Pilztinkturen & Pilzextrakte als Doppelextrakt aus Leipzig-Leutzsch. Lion's Mane, Reishi & Cordyceps aus eigenem Anbau auf regionalem Bio-Substrat, ohne Zusätze."
+description: "Handgemachte Pilztinkturen & Pilzextrakte als Doppelextrakt aus Leipzig-Leutzsch. Lion's Mane aus eigenem Anbau auf regionalem Bio-Substrat, ohne Zusätze."
 heroTitle: "Unsere Pilztinkturen"
 heroHeadline: "Von der Kultur zur Tinktur."
-heroImage: ../../assets/images/tinkturen.jpeg
-heroPhotoAlt: "Zwei Tinkturfläschchen: Lion's Mane und Reishi mit Cordyceps"
+heroImage: ../../assets/images/fotos/tinktur-lions-mane.jpg
+heroPhotoAlt: "Fläschchen Lion's Mane Tinktur"
 introText: >-
   Wir bauen unsere Pilze selbst an, in unserer Farm in der Glasfabrik
   in Leipzig-Leutzsch, ohne Zusätze, auf regionalem Bio-Substrat. Alle Tinkturen
@@ -23,25 +23,14 @@ facts:
 tinctures:
   - title: "Lion's Mane Extrakt"
     botanicalName: "Hericium erinaceus · Igelstachelbart"
-    image: ../../assets/images/fotos/tinktur-lions-mane.jpg
-    imageAlt: "Fläschchen Lion's Mane Tinktur"
+    image: ../../assets/images/lions_mane.jpg
+    imageAlt: "Frischer Lion's Mane, daraus machen wir den Extrakt"
     size: "50 ml"
     description: >-
       Lion's Mane, auf Deutsch Igelstachelbart, ist ein milder Speisepilz mit
       weicher, fast fleischiger Textur und leicht süßlichem Geschmack. In der
       traditionellen Pilzkunde wird er seit langem geschätzt. Für den Extrakt
       verwenden wir ausschließlich den Fruchtkörper aus eigenem Anbau.
-  - title: "Reishi + Cordyceps"
-    botanicalName: "Ganoderma lucidum & Cordyceps militaris"
-    image: ../../assets/images/fotos/tinktur-reishi-cordyceps.jpg
-    imageAlt: "Fläschchen Reishi-Cordyceps Tinktur"
-    size: "50 ml"
-    description: >-
-      Reishi, auch Glänzender Lackporling genannt, hat einen herb-bitteren,
-      holzigen Geschmack und gehört zu den in der traditionellen Pilzkunde
-      geschätzten Pilzen. Cordyceps militaris, die Puppen-Kernkeule, bringt eine
-      leicht herbe, erdige Note mit. Beide verarbeiten wir als Fruchtkörper im
-      Doppelextrakt aus Alkohol und Heißwasser.
 shopButton: "Im Shop kaufen"
 process:
   title: "Warum doppelt?"

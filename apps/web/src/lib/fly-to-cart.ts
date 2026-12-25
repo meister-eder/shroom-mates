@@ -6,7 +6,7 @@
 
 const SHROOM_SVG = `<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false">
   <path d="M19 26c-1 6-2 11-1 14 1 3 11 3 12 0 1-3 0-8-1-14Z" fill="#fffdf5" stroke="#1c1a33" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M5 25C5 13 14 6 24 6s19 7 19 19c0 2-3 3-19 3S5 27 5 25Z" fill="#ff4908" stroke="#1c1a33" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M5 25C5 13 14 6 24 6s19 7 19 19c0 2-3 3-19 3S5 27 5 25Z" fill="#f24100" stroke="#1c1a33" stroke-width="2.5" stroke-linejoin="round"/>
   <circle cx="15" cy="17" r="3" fill="#fffdf5"/><circle cx="27" cy="12" r="2.4" fill="#fffdf5"/><circle cx="33" cy="20" r="3.2" fill="#fffdf5"/>
   <circle cx="21" cy="34" r="1.6" fill="#1c1a33"/><circle cx="27" cy="34" r="1.6" fill="#1c1a33"/>
 </svg>`;

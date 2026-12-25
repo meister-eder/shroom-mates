@@ -42,8 +42,8 @@ products:
     - title: "Tinkturen"
       text: "Handgemacht, doppelt extrahiert."
       link: "/tinkturen/"
-      image: "../../assets/images/tinkturen.jpeg"
-      imageAlt: "Tinkturen Lion's Mane und Reishi mit Cordyceps"
+      image: "../../assets/images/fotos/tinktur-lions-mane.jpg"
+      imageAlt: "Fläschchen Lion's Mane Tinktur"
 gastro:
   label: "Für Restaurants & Cafés"
   title: "Pilze, am Vortag geerntet."

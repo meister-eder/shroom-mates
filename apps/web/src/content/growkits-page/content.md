@@ -15,7 +15,7 @@ kitDetailsLabel: "Besonderheiten & Tipps"
 kitShopButton: "Im Shop ansehen"
 guideHarvestImageAlt: "Frisch geerntetes Büschel Rosenseitlinge"
 ctaTitle: Interesse an einem Growkit?
-ctaText: "Am einfachsten bestellst du im Shop. Du kannst dein Kit auch bei uns in der Glasfabrik in Leutzsch abholen: Schreib uns kurz, wir legen dir eins zurück."
+ctaText: "Am einfachsten bestellst du im Shop. Du kannst dein Kit auch kostenlos bei uns in der Glasfabrik in Leutzsch abholen, wähl das einfach in der Kasse aus."
 ctaShopButton: "Zum Shop"
 ctaButtonText: Kontakt aufnehmen
 ctaButtonLink: /kontakt/

@@ -2,6 +2,7 @@
 export const SHIPPING = {
   standard: { price: "4,95 €", time: "3–5 Werktage" },
   express: { price: "9,95 €", time: "1–2 Werktage" },
+  pickup: { price: "kostenlos", place: "Glasfabrik Leutzsch" },
   region: "innerhalb Deutschlands",
 } as const;
 

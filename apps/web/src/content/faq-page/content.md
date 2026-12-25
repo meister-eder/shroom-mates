@@ -23,9 +23,9 @@ faqs:
   - question: "Was ist ein Growkit und wie funktioniert Pilze selber züchten?"
     answer: "Ein Growkit ist ein fertiges Pilzzuchtset für Zuhause. Im Kit steckt fertig besiedeltes Substrat, du musst es nur regelmäßig besprühen und an einen hellen Platz ohne direkte Sonne stellen. Nach 1-2 Wochen kannst du ernten, beim Lion's Mane dauert es eher 2-3. Die genaue Anleitung findest du auf unserer <a href='/growkits'>Growkits-Seite</a>."
   - question: "Kann ich Growkits in Leipzig abholen?"
-    answer: "Ja, du kannst dein Growkit direkt bei uns in der Glasfabrik (Franz-Flemming-Straße 25, 04179 Leipzig-Leutzsch) abholen. Schreib uns vorher kurz an hey@shroom-mates.de, damit wir eins für dich bereitstellen."
+    answer: "Ja, wähl in der Kasse einfach 'Abholung in Leipzig', das kostet nichts. Wir schreiben dir, sobald alles in der Glasfabrik (Franz-Flemming-Straße 25, 04179 Leipzig-Leutzsch) bereitliegt."
   - question: "Was sind Pilztinkturen und Pilzextrakte?"
-    answer: "Unsere Pilztinkturen sind handgemachte Doppelextrakte aus Fruchtkörpern, die wir selbst in Leipzig züchten. Der Doppelextrakt (Alkohol-Mazeration + Heißwasserextrakt) nutzt sowohl Alkohol als auch heißes Wasser zur Extraktion. Aktuell bieten wir Lion's Mane und Reishi+Cordyceps an. Details gibt's auf unserer <a href='/tinkturen'>Tinkturen-Seite</a>."
+    answer: "Unsere Pilztinkturen sind handgemachte Doppelextrakte aus Fruchtkörpern, die wir selbst in Leipzig züchten. Der Doppelextrakt (Alkohol-Mazeration + Heißwasserextrakt) nutzt sowohl Alkohol als auch heißes Wasser zur Extraktion. Aktuell gibt es Lion's Mane. Details gibt's auf unserer <a href='/tinkturen'>Tinkturen-Seite</a>."
   - question: "Versendet ihr Pilze, Growkits und Tinkturen auch per Post?"
     answer: "Growkits und Tinkturen versenden wir deutschlandweit per Post. Frische Pilze liefern wir direkt in Leipzig und Umgebung. Rosenseitling-Growkits verschicken wir allerdings nicht im Winter, weil das Mycel bei Kälte abstirbt."
 ---

@@ -245,8 +245,14 @@ const productSchemas = tinctures.map((t) => ({
 	.tinctures__grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+		justify-content: center;
 		gap: 40px;
 		align-items: stretch;
+	}
+
+	/* A single tincture: a card, not a banner */
+	.tinctures__grid:has(> :only-child) {
+		grid-template-columns: minmax(0, 720px);
 	}
 
 	.tincture {

@@ -33,12 +33,21 @@ const NEXT_STEPS = [
   ["Auspacken", "Growkit bald aufschneiden und loslegen."],
 ] as const;
 
+const PICKUP_STEPS = [
+  NEXT_STEPS[0],
+  ["Wir legen bereit", "Von Hand gepackt, in der Glasfabrik Leutzsch."],
+  ["Wir schreiben dir", "Sobald du deine Bestellung abholen kannst."],
+  ["Abholen", "Franz-Flemming-Straße 25, 04179 Leipzig."],
+] as const;
+
 /** Server-rendered: the order is loaded by the page (404 if unknown). */
 export const OrderConfirmedPage = ({ order }: OrderConfirmedPageProps) => {
   const currencyCode = order.currency_code ?? "eur";
   const paymentProviderId =
     order.payment_collections?.[0]?.payment_sessions?.[0]?.provider_id;
   const shippingMethod = order.shipping_methods?.[0];
+  const pickup = /abhol/i.test(shippingMethod?.name ?? "");
+  const steps = pickup ? PICKUP_STEPS : NEXT_STEPS;
   const firstName = order.shipping_address?.first_name?.trim();
 
   return (
@@ -77,7 +86,7 @@ export const OrderConfirmedPage = ({ order }: OrderConfirmedPageProps) => {
         <div className="order-band-inner">
           <h2 className="order-band-title">Wie es jetzt weitergeht</h2>
           <ol className="order-steps">
-            {NEXT_STEPS.map(([title, text], i) => (
+            {steps.map(([title, text], i) => (
               <li
                 key={title}
                 className={`order-step${i === 0 ? " order-step--first" : ""}`}
@@ -124,7 +133,11 @@ export const OrderConfirmedPage = ({ order }: OrderConfirmedPageProps) => {
               order.original_shipping_total ?? order.shipping_total
             }
             shippingLabel={
-              shippingMethod ? `Versand ${shippingMethod.name}` : "Versand"
+              pickup
+                ? "Abholung"
+                : shippingMethod
+                  ? `Versand ${shippingMethod.name}`
+                  : "Versand"
             }
             taxTotal={order.tax_total}
             discountTotal={order.discount_total}
@@ -140,7 +153,9 @@ export const OrderConfirmedPage = ({ order }: OrderConfirmedPageProps) => {
             )}
             {order.shipping_address && (
               <div>
-                <p className="label">Lieferadresse</p>
+                <p className="label">
+                  {pickup ? "Bestellt von" : "Lieferadresse"}
+                </p>
                 <address>
                   {formatAddressLines(order.shipping_address).map((line, i) => (
                     // biome-ignore lint/suspicious/noArrayIndexKey: Adresszeilen sind statisch, die Reihenfolge ändert sich nicht
@@ -156,7 +171,7 @@ export const OrderConfirmedPage = ({ order }: OrderConfirmedPageProps) => {
                   order.shipping_address,
                   order.billing_address,
                 ) ? (
-                  <p>Wie Lieferadresse</p>
+                  <p>{pickup ? "Wie oben" : "Wie Lieferadresse"}</p>
                 ) : (
                   <address>
                     {formatAddressLines(order.billing_address).map(

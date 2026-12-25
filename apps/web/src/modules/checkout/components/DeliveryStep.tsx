@@ -22,6 +22,7 @@ interface DeliveryStepProps {
 const deliveryTime = (name: string): string | undefined => {
   if (/express/i.test(name)) return SHIPPING.express.time;
   if (/standard/i.test(name)) return SHIPPING.standard.time;
+  if (/abhol/i.test(name)) return `${SHIPPING.pickup.place}, wir schreiben dir`;
   return undefined;
 };
 

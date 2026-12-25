@@ -18,7 +18,7 @@ Stand: <mark class="legal-open">offen: Datum</mark>
 
 1. Sie legen Produkte über die Schaltfläche „Rein ins Körbchen“ in den Warenkorb („Pilzkorb“).
 2. Im Checkout geben Sie Ihre Kontaktdaten (Name, E-Mail-Adresse) sowie Ihre Lieferadresse ein.
-3. Sie wählen die Versandart (Standard oder Express).
+3. Sie wählen die Versandart (Standard, Express oder Abholung).
 4. Sie wählen die Zahlungsart und geben Ihre Zahlungsdaten im Zahlungsformular unseres Zahlungsdienstleisters SumUp ein.
 5. Vor Abschluss der Bestellung sehen Sie eine Übersicht mit den bestellten Produkten, Preisen, Versandkosten und dem Gesamtbetrag. Sie können Ihre Eingaben bis zum Absenden jederzeit über die Schaltflächen „Ändern“ und durch Anpassung im Warenkorb korrigieren.
 6. Mit Klick auf die Schaltfläche „Zahlungspflichtig bestellen“ geben Sie ein verbindliches Angebot zum Kauf der im Warenkorb befindlichen Waren ab; gleichzeitig wird die Zahlung (ggf. nach Authentifizierung bei Ihrer Bank, „3-D Secure“) ausgelöst.
@@ -35,12 +35,13 @@ Stand: <mark class="legal-open">offen: Datum</mark>
 
 - Standardversand (DHL) innerhalb Deutschlands: 4,95 €
 - Expressversand (DHL <mark class="legal-open">offen: genaues Produkt, z. B. „DHL Paket Express“</mark>): 9,95 €
+- Abholung in der Glasfabrik, Franz-Flemming-Straße 25, 04179 Leipzig: kostenlos
 
 Die Versandkosten werden Ihnen im Bestellvorgang vor Abgabe der Bestellung deutlich mitgeteilt.
 
 ## § 4 Lieferung
 
-(1) Wir liefern ausschließlich an Adressen in Deutschland. <mark class="legal-open">offen: Lieferung an Packstationen/Postfilialen möglich?</mark>
+(1) Wir liefern ausschließlich an Adressen in Deutschland. Alternativ können Sie Ihre Bestellung bei uns in Leipzig abholen; wir informieren Sie per E-Mail, sobald sie bereitliegt. <mark class="legal-open">offen: Lieferung an Packstationen/Postfilialen möglich?</mark>
 
 (2) Lieferzeiten:
 

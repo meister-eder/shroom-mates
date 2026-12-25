@@ -4,7 +4,7 @@
    Von base.css importiert; die bisherigen Namen
    (--color-accent, --color-paper, --color-lavender, ...) sind dort
    Aliase auf diese Tokens.
-   Einzige Abweichung: --font-display nennt zusätzlich "Fraunces Variable",
+   Abweichung: --font-display nennt zusätzlich "Fraunces Variable",
    weil die Schrift selbst gehostet über Fontsource geladen wird.
    =================================================================== */
 :root {
@@ -15,7 +15,7 @@
   --lilac-deep: #d7d9fc;
   --ink: #1c1a33;
   --night: #13122a;
-  --orange: #ff4908;
+  --orange: #f24100;
   --orange-dark: #bf2300;
   --orange-soft: #ff9c7e;
   --periwinkle: #9fa2f7;
@@ -90,5 +90,5 @@
   /* ── Schatten ──────────────────────────────────────────────────── */
   --shadow-hard: 8px 8px 0 #1c1a33;
   --shadow-hard-sm: 4px 4px 0 #1c1a33;
-  --shadow-button: 4px 4px 0 #ff4908;
+  --shadow-button: 4px 4px 0 #f24100;
 }

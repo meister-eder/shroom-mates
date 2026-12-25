@@ -1,5 +1,5 @@
 import { isPrivate, withoutPersonalData } from "../../api/order-privacy";
-import { orderPlacedEmail } from "../../lib/emails";
+import { orderPlacedEmail, shipmentEmail } from "../../lib/emails";
 import { legalTextsForOrder } from "../../lib/legal-texts";
 import { PRODUCT_TEXTS } from "../../lib/product-texts";
 
@@ -54,5 +54,30 @@ describe("product texts", () => {
   it("make no health claims and use no dashes as punctuation", () => {
     const all = JSON.stringify(PRODUCT_TEXTS);
     expect(all).not.toMatch(/ [–—] |bioverfügbar|wirkung|immunsystem|gesund(?!heit)|hochdosiert|heilt/i);
+  });
+});
+
+describe("pickup orders", () => {
+  const order = {
+    id: "order_1",
+    display_id: 9,
+    currency_code: "eur",
+    shipping_methods: [{ name: "Abholung in Leipzig" }],
+    shipping_address: { first_name: "Mara", address_1: "Testweg 1" },
+  };
+
+  it("get the farm address and no tracking promise", () => {
+    const { html, text } = orderPlacedEmail(order);
+    for (const body of [html, text]) {
+      expect(body).toContain("Franz-Flemming-Straße 25");
+      expect(body).not.toMatch(/Sendungsnummer|Testweg|Versand/);
+    }
+  });
+
+  it("are announced as ready instead of shipped", () => {
+    const { subject, text } = shipmentEmail(order, [{ number: "1", url: "https://x" }]);
+    expect(subject).toContain("liegt bereit");
+    expect(text).not.toMatch(/unterwegs|https/);
+    expect(shipmentEmail({ ...order, shipping_methods: [{ name: "Standard Versand" }] }, []).subject).toContain("unterwegs");
   });
 });

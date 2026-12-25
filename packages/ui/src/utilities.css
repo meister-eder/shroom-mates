@@ -63,7 +63,7 @@
 }
 
 .btn--primary:hover {
-  box-shadow: 2px 2px 0 var(--color-accent, #ff4908);
+  box-shadow: 2px 2px 0 var(--color-accent, #f24100);
 }
 
 /* Sekundär: 2px Outline */
@@ -85,7 +85,7 @@
 .btn--accent {
   background: var(--color-ink, #1c1a33);
   color: var(--color-cream, #fffdf5);
-  border-color: var(--color-accent, #ff4908);
+  border-color: var(--color-accent, #f24100);
   box-shadow: none;
 }
 
@@ -114,7 +114,7 @@
   gap: 0.4em;
   min-height: 44px;
   padding: 0.5rem 1rem;
-  border: 2px solid var(--color-accent, #ff4908);
+  border: 2px solid var(--color-accent, #f24100);
   border-radius: var(--radius-pill, 999px);
   background: var(--color-cream, #fffdf5);
   color: var(--color-accent-dark, #bf2300);
@@ -162,7 +162,7 @@
 /* Akzent: Tinte-Fläche, Creme-Schrift, Orange nur als Linie */
 .badge--accent {
   background: var(--color-ink, #1c1a33);
-  border-color: var(--color-accent, #ff4908);
+  border-color: var(--color-accent, #f24100);
   color: var(--color-cream, #fffdf5);
 }
 .badge--lavender {
@@ -181,7 +181,7 @@
   flex: none;
   min-height: 44px;
   padding: 0 1rem;
-  border: 2px solid var(--color-accent, #ff4908);
+  border: 2px solid var(--color-accent, #f24100);
   border-radius: var(--radius-pill, 999px);
   background: var(--color-cream, #fffdf5);
   color: var(--color-ink, #1c1a33);
@@ -464,7 +464,7 @@
 .field select:focus-visible,
 .field textarea:focus-visible,
 .field__control:focus-visible {
-  outline: 3px solid var(--color-accent, #ff4908);
+  outline: 3px solid var(--color-accent, #f24100);
   outline-offset: 2px;
 }
 

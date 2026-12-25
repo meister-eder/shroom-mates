@@ -7,7 +7,7 @@
  *   NOTE: Assigning the reduced VAT rate to specific products is done in Medusa Admin
  *   per-product after seeding (requires adding a tax class to each fresh mushroom product).
  * - Stock location: Leipzig, DE
- * - Shipping: Standard (€4.95), Germany only
+ * - Shipping: Standard (€4.95), Express (€9.95), pickup (free), Germany only
  * - Products: Frische Pilze, Growkits, Tinkturen with real mushroom images
  *
  * PRICE CONVENTION: Medusa V2 stores prices in MAJOR currency units.
@@ -51,6 +51,7 @@ import {
   updateStoresWorkflow,
 } from "@medusajs/medusa/core-flows";
 import type { ApiKeyDTO } from "@medusajs/framework/types";
+import { PICKUP_OPTION } from "../lib/pickup";
 import { PRODUCT_TEXTS } from "../lib/product-texts";
 
 const updateStoreCurrencies = createWorkflow(
@@ -376,6 +377,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
       code: "express",
       amount: 9.95,
     },
+    { name: PICKUP_OPTION.name, ...PICKUP_OPTION.type, amount: 0 },
   ];
   for (const def of shippingOptionDefs) {
     const existing = await fulfillmentModuleService.listShippingOptions({
@@ -648,7 +650,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           sku: "GROWKIT-LIONS-MANE",
           options: { Größe: "Standard" },
           prices: [
-            { amount: 19.95, currency_code: "eur", is_tax_inclusive: true },
+            { amount: 25, currency_code: "eur", is_tax_inclusive: true },
           ],
         },
       ],
@@ -671,7 +673,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           sku: "GROWKIT-WHITE-PEARL",
           options: { Größe: "Standard" },
           prices: [
-            { amount: 14.95, currency_code: "eur", is_tax_inclusive: true },
+            { amount: 25, currency_code: "eur", is_tax_inclusive: true },
           ],
         },
       ],
@@ -694,7 +696,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
           sku: "GROWKIT-ROSENSEITLING",
           options: { Größe: "Standard" },
           prices: [
-            { amount: 14.95, currency_code: "eur", is_tax_inclusive: true },
+            { amount: 25, currency_code: "eur", is_tax_inclusive: true },
           ],
         },
       ],
@@ -709,7 +711,6 @@ export default async function seedDemoData({ container }: ExecArgs) {
       shipping_profile_id: shippingProfile.id,
       images: [
         { url: seedImageUrl("tinktur-lions-mane.jpg") },
-        { url: seedImageUrl("tinkturen.jpeg") },
       ],
       options: [{ title: "Größe", values: ["50ml"] }],
       variants: [
@@ -728,7 +729,8 @@ export default async function seedDemoData({ container }: ExecArgs) {
       ...PRODUCT_TEXTS["reishi-cordyceps-tinktur"],
       handle: "reishi-cordyceps-tinktur",
       category_ids: [getCategoryId("tinkturen")!],
-      status: ProductStatus.PUBLISHED,
+      // Cordyceps militaris is an unauthorised novel food in the EU
+      status: ProductStatus.DRAFT,
       shipping_profile_id: shippingProfile.id,
       images: [
         { url: seedImageUrl("tinktur-reishi-cordyceps.jpg") },
