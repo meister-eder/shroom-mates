@@ -16,7 +16,7 @@ Behoben auf `audit/shop-hardening` (Details in den Commits). Offen, braucht Mens
 - [ ] Secret `DEPLOY_KNOWN_HOSTS` anlegen.
 - [ ] CMS (`/admin/`) auf eigene Subdomain legen (Trennung vom Shop).
 - [ ] Vor dem Launch Testbestellungen und Testkunden aus der Datenbank entfernen (Go-live nutzt die Staging-Volumes).
-- [ ] Getrockneter Pilz-Mix hat keinen Preis; Kategorie `food` vs. `frische-pilze`: sollen frische Pilze online kaufbar sein?
+- [ ] Getrockneter Pilz-Mix hat keinen Preis und Tippfehler im Text.
 
 ## 1. Zahlung & Checkout
 
@@ -65,7 +65,8 @@ Alle vier Seiten zeigen den „Entwurf“-Banner, solange `<mark class="legal-op
 - [x] Google-Maps-Link (Kontakt, Über uns) zeigt auf den verifizierten Ort; TODO in `LocationInfo.astro` erledigt.
 - [ ] **B** Resend: Domain `shroom-mates.de` verifizieren (DNS), `RESEND_API_KEY` als Secret. Bestätigungs-, Shop- und Versandmail mit echter Adresse testen.
 - [ ] Widerrufsformular und Kontaktformular einmal echt absenden.
-- [ ] Frische Pilze im Admin als Entwurf bzw. „auf Anfrage“ (Lion's Mane, Pioppino, Black Pearl, White Pearl); Website-Link zum Kontaktformular.
+- [x] Frische Pilze (Lion's Mane, Pioppino, Black Pearl, White Pearl) sind Entwürfe, per Einmal-Skript beim Deploy.
+- [ ] Website-Link „auf Anfrage“ zum Kontaktformular.
 - [ ] Mobil-Ansicht, Performance, Security-Header auf Staging prüfen (Dogfood nicht getestet).
 - [ ] **B** Launch: `shop` nach `main` mergen, Produktions-Deploy einrichten (heute deployt `deploy-server.yml` nur Staging), Live-Domain, `ROBOTS_TAG` ohne noindex.
 - [ ] `/ueber-uns/` ist jetzt in der Navigation; TODO.md L2 abhaken.

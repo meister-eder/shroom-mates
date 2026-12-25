@@ -192,6 +192,9 @@ gunzip -c /var/backups/shroom-mates/pg_dump_shroom-mates_<date>.sql.gz \
   | docker exec -i shroom-mates-postgres-1 psql -U medusa -d <empty-test-db>
 ```
 
+Every deploy also backs up to `/opt/shroom-mates/backups/pre-deploy` before it starts the new
+version (excluded from the rsync, kept for 7 days).
+
 ### Order exports
 
 `/static/private-*` is blocked in the Caddyfile, because Medusa serves admin exports there
