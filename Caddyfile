@@ -1,4 +1,4 @@
-# One config for every server environment. The caddy service gets:
+# One Caddy for every environment on the server. The caddy service gets, for its own stack:
 #   DOMAIN      site host, e.g. staging.shroom-mates.de or shroom-mates.de
 #   ROBOTS_TAG  X-Robots-Tag for the site ("noindex, nofollow" before go-live, else "all")
 #   CSP_HEADER  Content-Security-Policy (enforced, default) or
@@ -79,100 +79,110 @@
 	}
 }
 
-# ── Site + Shop (Astro: prerendered pages and SSR shop, one app) ──
-{$DOMAIN} {
-	import access_log
-	import security_headers SAMEORIGIN
+# ── One environment ──────────────────────────────────────────
+# {args[0]} domain, {args[1]} X-Robots-Tag, {args[2]} stack: the services are reached
+# as <stack>-web, <stack>-medusa and <stack>-umami (aliases in the compose files).
+(environment) {
+	# ── Site + Shop (Astro: prerendered pages and SSR shop, one app) ──
+	{args[0]} {
+		import access_log
+		import security_headers SAMEORIGIN
 
-	# Umami: only the tracker script and the collect endpoint are public (names set via
-	# TRACKER_SCRIPT_NAME / COLLECT_API_ENDPOINT on the umami service). The dashboard
-	# is not routed: it is reachable only through an SSH tunnel to 127.0.0.1:3001.
-	@umami path /stats/s.js /stats/e
-	handle @umami {
-		reverse_proxy umami:3000
-	}
-	# Cart and checkout talk to the API host; the largest body the site itself
-	# takes is a CMS preview.
-	request_body {
-		max_size 300KB
-	}
-	handle {
-		reverse_proxy web:4321
+		# Umami: only the tracker script and the collect endpoint are public (names set via
+		# TRACKER_SCRIPT_NAME / COLLECT_API_ENDPOINT on the umami service). The dashboard
+		# is not routed: it is reachable only through an SSH tunnel to 127.0.0.1:3001.
+		@umami path /stats/s.js /stats/e
+		handle @umami {
+			reverse_proxy {args[2]}-umami:3000
+		}
+		# Cart and checkout talk to the API host; the largest body the site itself
+		# takes is a CMS preview.
+		request_body {
+			max_size 300KB
+		}
+		handle {
+			reverse_proxy {args[2]}-web:4321
+		}
+
+		# Cache static assets aggressively
+		@assets path /assets/* /_astro/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+
+		# CSP: site + SumUp widget + Medusa API + web3forms + Google map frame
+		# (everything except the CMS admin and checkout). The sha256 hashes allow Astro's inline
+		# island scripts on pages with React islands: the astro-island runtime and the
+		# loaders for client:idle, load, media, only, visible (in that order). They only
+		# change with an Astro update; e2e/smoke/csp.spec.ts then fails and prints the new ones.
+		@site not path /admin /admin/* /shop/checkout /shop/checkout/*
+		header @site {
+			{$CSP_HEADER:Content-Security-Policy} "default-src 'self'; script-src 'self' 'sha256-QJZDUlo/qa5AJCrG6vHyWcatjwCeWidEHQfJc601lzw=' 'sha256-BF0290pkb3jxQsE7z00xR8Imp8X34FLC88L0lkMnrGw=' 'sha256-QzWFZi+FLIx23tnm9SBU4aEgx4x8DsuASP07mfqol/c=' 'sha256-0chmwFk0zaA528yFfGV7J9ppIpdfTPPULncDF3WG7Zs=' 'sha256-eIXWvAmxkr251LJZkjniEK5LcPF3NkapbJepohwYRIc=' 'sha256-Q2BPg90ZMplYY+FSdApNErhpWafg2hcRRbndmvxuL/Q=' https://gateway.sumup.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://api.{args[0]} https://api.web3forms.com https://gateway.sumup.com; frame-src https://gateway.sumup.com https://www.google.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+			X-Robots-Tag "{args[1]}"
+		}
+
+		# Checkout: same policy plus 'unsafe-eval' for the SumUp card widget (it reported
+		# an unsafe-eval violation on staging). Only here, not site-wide. 3-D Secure shows the
+		# page of the customer's bank, whose domain can be any: hence frame-src https: and no
+		# form-action.
+		@checkout path /shop/checkout /shop/checkout/*
+		header @checkout {
+			{$CSP_HEADER:Content-Security-Policy} "default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-QJZDUlo/qa5AJCrG6vHyWcatjwCeWidEHQfJc601lzw=' 'sha256-BF0290pkb3jxQsE7z00xR8Imp8X34FLC88L0lkMnrGw=' 'sha256-QzWFZi+FLIx23tnm9SBU4aEgx4x8DsuASP07mfqol/c=' 'sha256-0chmwFk0zaA528yFfGV7J9ppIpdfTPPULncDF3WG7Zs=' 'sha256-eIXWvAmxkr251LJZkjniEK5LcPF3NkapbJepohwYRIc=' 'sha256-Q2BPg90ZMplYY+FSdApNErhpWafg2hcRRbndmvxuL/Q=' https://gateway.sumup.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://api.{args[0]} https://api.web3forms.com https://gateway.sumup.com; frame-src https:; font-src 'self'; object-src 'none'; base-uri 'self'"
+			X-Robots-Tag "{args[1]}"
+		}
+
+		# Sveltia CMS admin (/admin/): talks to the GitHub API, previews use blob: URLs.
+		# The bundle is self-hosted, but Sveltia lazy-loads some libraries (Immutable.js
+		# for preview templates) and its locales from unpkg, its fonts from jsdelivr and
+		# checks githubstatus.com; the logo is fetched as a data: URL.
+		# Declared after the cache rules above so its Cache-Control wins.
+		@admin path /admin /admin/*
+		header @admin {
+			{$CSP_HEADER:Content-Security-Policy} "default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https:; media-src 'self' blob: https:; connect-src 'self' data: https://api.github.com https://raw.githubusercontent.com https://*.githubusercontent.com https://unpkg.com https://www.githubstatus.com; frame-src 'self' blob: about:; worker-src 'self' blob:; font-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self'"
+			Cache-Control "no-cache"
+			X-Robots-Tag "noindex, nofollow"
+		}
+
+		encode gzip zstd
 	}
 
-	# Cache static assets aggressively
-	@assets path /assets/* /_astro/*
-	header @assets Cache-Control "public, max-age=31536000, immutable"
-
-	# CSP: site + SumUp widget + Medusa API + web3forms + Google map frame
-	# (everything except the CMS admin and checkout). The sha256 hashes allow Astro's inline
-	# island scripts on pages with React islands: the astro-island runtime and the
-	# loaders for client:idle, load, media, only, visible (in that order). They only
-	# change with an Astro update; e2e/smoke/csp.spec.ts then fails and prints the new ones.
-	@site not path /admin /admin/* /shop/checkout /shop/checkout/*
-	header @site {
-		{$CSP_HEADER:Content-Security-Policy} "default-src 'self'; script-src 'self' 'sha256-QJZDUlo/qa5AJCrG6vHyWcatjwCeWidEHQfJc601lzw=' 'sha256-BF0290pkb3jxQsE7z00xR8Imp8X34FLC88L0lkMnrGw=' 'sha256-QzWFZi+FLIx23tnm9SBU4aEgx4x8DsuASP07mfqol/c=' 'sha256-0chmwFk0zaA528yFfGV7J9ppIpdfTPPULncDF3WG7Zs=' 'sha256-eIXWvAmxkr251LJZkjniEK5LcPF3NkapbJepohwYRIc=' 'sha256-Q2BPg90ZMplYY+FSdApNErhpWafg2hcRRbndmvxuL/Q=' https://gateway.sumup.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://api.{$DOMAIN} https://api.web3forms.com https://gateway.sumup.com; frame-src https://gateway.sumup.com https://www.google.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
-		X-Robots-Tag "{$ROBOTS_TAG:all}"
+	www.{args[0]} {
+		redir https://{args[0]}{uri} 308
 	}
 
-	# Checkout: same policy plus 'unsafe-eval' for the SumUp card widget (it reported
-	# an unsafe-eval violation on staging). Only here, not site-wide. 3-D Secure shows the
-	# page of the customer's bank, whose domain can be any: hence frame-src https: and no
-	# form-action.
-	@checkout path /shop/checkout /shop/checkout/*
-	header @checkout {
-		{$CSP_HEADER:Content-Security-Policy} "default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-QJZDUlo/qa5AJCrG6vHyWcatjwCeWidEHQfJc601lzw=' 'sha256-BF0290pkb3jxQsE7z00xR8Imp8X34FLC88L0lkMnrGw=' 'sha256-QzWFZi+FLIx23tnm9SBU4aEgx4x8DsuASP07mfqol/c=' 'sha256-0chmwFk0zaA528yFfGV7J9ppIpdfTPPULncDF3WG7Zs=' 'sha256-eIXWvAmxkr251LJZkjniEK5LcPF3NkapbJepohwYRIc=' 'sha256-Q2BPg90ZMplYY+FSdApNErhpWafg2hcRRbndmvxuL/Q=' https://gateway.sumup.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://api.{$DOMAIN} https://api.web3forms.com https://gateway.sumup.com; frame-src https:; font-src 'self'; object-src 'none'; base-uri 'self'"
-		X-Robots-Tag "{$ROBOTS_TAG:all}"
+	# ── Old shop host: redirects only ────────────────────────────
+	shop.{args[0]} {
+		import legacy_shop https://{args[0]}
+		import security_headers SAMEORIGIN
+		header X-Robots-Tag "{args[1]}"
+		encode gzip zstd
 	}
 
-	# Sveltia CMS admin (/admin/): talks to the GitHub API, previews use blob: URLs.
-	# The bundle is self-hosted, but Sveltia lazy-loads some libraries (Immutable.js
-	# for preview templates) and its locales from unpkg, its fonts from jsdelivr and
-	# checks githubstatus.com; the logo is fetched as a data: URL.
-	# Declared after the cache rules above so its Cache-Control wins.
-	@admin path /admin /admin/*
-	header @admin {
-		{$CSP_HEADER:Content-Security-Policy} "default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https:; media-src 'self' blob: https:; connect-src 'self' data: https://api.github.com https://raw.githubusercontent.com https://*.githubusercontent.com https://unpkg.com https://www.githubstatus.com; frame-src 'self' blob: about:; worker-src 'self' blob:; font-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self'"
-		Cache-Control "no-cache"
-		X-Robots-Tag "noindex, nofollow"
-	}
+	# ── Medusa Backend + Admin ───────────────────────────────────
+	api.{args[0]} {
+		import access_log
 
-	encode gzip zstd
+		# The shop has no customer accounts: keep those endpoints closed (account
+		# spam, finding out which emails exist).
+		@accounts path /auth/customer /auth/customer/* /store/customers /store/customers/*
+		respond @accounts 404
+
+		# Admin exports (all orders with names and addresses) are written to
+		# /static/private-*, where Medusa serves them to anyone who guesses the name.
+		# Fetch exports from the uploads volume over SSH instead (DEPLOYMENT.md).
+		@private path /static/private-*
+		respond @private 404
+
+		# Uploads are product images: never let an SVG or HTML file run scripts here.
+		@static path /static/*
+		header @static >Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+
+		reverse_proxy {args[2]}-medusa:9000
+		import security_headers DENY
+		header X-Robots-Tag "noindex, nofollow"
+		encode gzip zstd
+	}
 }
 
-www.{$DOMAIN} {
-	redir https://{$DOMAIN}{uri} 308
-}
+import environment {$DOMAIN} "{$ROBOTS_TAG:all}" staging
 
-# ── Old shop host: redirects only ────────────────────────────
-shop.{$DOMAIN} {
-	import legacy_shop https://{$DOMAIN}
-	import security_headers SAMEORIGIN
-	header X-Robots-Tag "{$ROBOTS_TAG:all}"
-	encode gzip zstd
-}
-
-# ── Medusa Backend + Admin ───────────────────────────────────
-api.{$DOMAIN} {
-	import access_log
-
-	# The shop has no customer accounts: keep those endpoints closed (account
-	# spam, finding out which emails exist).
-	@accounts path /auth/customer /auth/customer/* /store/customers /store/customers/*
-	respond @accounts 404
-
-	# Admin exports (all orders with names and addresses) are written to
-	# /static/private-*, where Medusa serves them to anyone who guesses the name.
-	# Fetch exports from the uploads volume over SSH instead (DEPLOYMENT.md).
-	@private path /static/private-*
-	respond @private 404
-
-	# Uploads are product images: never let an SVG or HTML file run scripts here.
-	@static path /static/*
-	header @static >Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; sandbox"
-
-	reverse_proxy medusa:9000
-	import security_headers DENY
-	header X-Robots-Tag "noindex, nofollow"
-	encode gzip zstd
-}
+# Production on the same server: its deploy writes sites/production.caddy
+import sites/*.caddy

@@ -15,15 +15,20 @@ Caddy terminates TLS (Let's Encrypt, automatic) and routes these hostnames (one 
 One `docker-compose.yml` and one `Caddyfile` for every server environment; they
 differ only in variables, set in the `env` block of the deploy workflow:
 
-| Variable | Now (staging) | After go-live |
-|----------|---------------|---------------|
+| Variable | staging | production |
+|----------|---------|------------|
 | `DOMAIN` | `staging.shroom-mates.de` | `shroom-mates.de` |
 | `ROBOTS_TAG` | `noindex, nofollow` (keeps staging out of search engines) | `all` |
 | `ALLOW_MANUAL_PAYMENT` | `true` | `false` |
 | `CSP_HEADER` | `Content-Security-Policy` | `Content-Security-Policy` (`Content-Security-Policy-Report-Only` only logs violations in the browser console, as a fallback when trying out a policy change, see [CSP](#csp)) |
+| `DEPLOY_PATH` | `/opt/shroom-mates` | `/opt/shroom-mates-production` |
+| `COMPOSE_PROJECT_NAME` | `shroom-mates` | `shroom-mates-production` |
+| Database, uploads, secrets | own volumes, own `.env` | own volumes, own `.env` |
 
-Today the server is staging; production is still GitHub Pages from `main`. At
-go-live the same server becomes production (see [Going to production](#going-to-production)).
+Today only staging runs; the live site is still GitHub Pages from `main`. Production is
+prepared as a second stack on the same server but switched off
+(see [Going to production](#going-to-production)). The Caddy container of the staging stack
+serves both, so stopping the staging stack also takes production offline.
 Locally: `docker-compose.dev.yml` (Postgres + Redis only), see `docs/LOCAL_DEVELOPMENT.md`.
 
 DNS: `staging` and `*.staging` (A records) point at the server. Caddy fetches and
@@ -333,16 +338,41 @@ See "Editing website content with Sveltia CMS" in `docs/LOCAL_DEVELOPMENT.md`.
 
 ## Going to production
 
-1. Lower the TTL of the existing records a day ahead. Then replace the GitHub Pages
-   records of `shroom-mates.de` with A records for `@`, `www`, `shop` and `api`
-   pointing at the server.
-2. Put the **live** SumUp key and merchant code into the `netcup-test` environment
-   secrets (or a new `production` environment referenced by the workflow).
-3. In the workflow `env`: `DOMAIN: shroom-mates.de`, `ROBOTS_TAG: all`,
-   `ALLOW_MANUAL_PAYMENT: 'false'`, `CSP_HEADER: Content-Security-Policy` (unchanged; check the
-   browser console on staging for CSP violations first). Product image URLs stored with the staging
-   host need rewriting (see above).
-4. Run `enable-sumup.ts` against the production database and remove the manual
-   test payment provider from the region. As a safety net, `docker-compose.yml`
-   sets `ALLOW_MANUAL_PAYMENT=false`: the backend then hides "Manuelle Zahlung
-   (Test)" from the shop and refuses to complete carts paid with it.
+`.github/workflows/deploy-production.yml` deploys production next to staging: own database
+(starts empty, no test orders), no test payment, live SumUp keys only. It runs only by hand and
+only while the repository variable `PRODUCTION_ENABLED` is `true`. It stops when the legal texts
+still contain open points, when the SumUp key is missing or a sandbox key, or without a Resend key.
+
+Never run on a real server so far: do steps 1 to 5 before the DNS switch.
+
+1. Check that the server has room for a second stack (`free -h`, `df -h`); both images are built there.
+2. On the server, as root: `install -d -o deploy -g deploy /opt/shroom-mates-production`. As `deploy`,
+   create `/opt/shroom-mates-production/.env` (mode 600) with **new** values for `POSTGRES_PASSWORD`,
+   `COOKIE_SECRET` and `JWT_SECRET` (see [Server `.env`](#server-env-optshroom-matesenv-owned-by-deploy-mode-600)).
+3. On GitHub, create the environment `production` with the live `SUMUP_API_KEY` and
+   `SUMUP_MERCHANT_CODE` and a `RESEND_API_KEY`; set the repository variable `PRODUCTION_ENABLED` to `true`.
+4. Actions → **Deploy production** (leave `dns_ready` off). Then fill the empty database:
+
+   ```bash
+   cd /opt/shroom-mates-production
+   docker exec shroom-mates-production-medusa-1 npx medusa exec ./src/scripts/seed.ts
+   docker exec shroom-mates-production-medusa-1 npx medusa exec ./src/scripts/enable-sumup.ts
+   docker exec -it shroom-mates-production-medusa-1 npx medusa user -e <email> -p <password>
+   ```
+
+   Put the publishable key from the seed output into the `production` environment as
+   `MEDUSA_PUBLISHABLE_KEY`. In the admin, remove "Manuelle Zahlung" from the region and check
+   prices, stock and tax rates (the seed sets a stock of 100 everywhere, except for the Rosenseitling kit).
+5. Run **Deploy production** again, so the shop is built with that key.
+6. DNS at Namecheap: lower the TTL a day ahead, then replace the GitHub Pages records with A records
+   for `@`, `www`, `shop` and `api` pointing at the server. Caddy fetches the certificates on its own.
+7. Run it once more with `dns_ready` on: this checks the public addresses.
+8. Add production to the backup cron (as root):
+
+   ```
+   30 3 * * * CONTAINER_NAME=shroom-mates-production-postgres-1 MEDUSA_CONTAINER=shroom-mates-production-medusa-1 BACKUP_DIR=/var/backups/shroom-mates-production /opt/shroom-mates-production/scripts/backup-postgres.sh >> /var/log/shroom-backup.log 2>&1
+   ```
+
+The umami dashboard of production is on `127.0.0.1:3002`. To take production offline again,
+delete `/opt/shroom-mates/sites/production.caddy` and run
+`docker exec shroom-mates-caddy-1 caddy reload --config /etc/caddy/Caddyfile`.

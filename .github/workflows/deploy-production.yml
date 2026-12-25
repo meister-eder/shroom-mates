@@ -1,0 +1,46 @@
+# Deploys production (shroom-mates.de) next to staging on the same server.
+# Switched off: runs only by hand, and only while the repository variable
+# PRODUCTION_ENABLED is "true". Setup: DEPLOYMENT.md, "Going to production".
+name: Deploy production
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch to deploy
+        required: true
+        default: shop
+        type: string
+      dns_ready:
+        description: shroom-mates.de already points at the server (runs the public checks)
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    if: vars.PRODUCTION_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+      # Buyers get these texts by email as part of the contract
+      - name: Legal texts are final
+        run: |
+          if grep -nE 'class="legal-(open|check)"' packages/ui/src/legal/*.md; then
+            echo "::error::Die Rechtstexte haben noch offene Stellen (siehe oben). Production wird nicht deployt."
+            exit 1
+          fi
+
+  deploy:
+    needs: preflight
+    uses: ./.github/workflows/deploy-server.yml
+    with:
+      stack: production
+      branch: ${{ inputs.branch }}
+      public_checks: ${{ inputs.dns_ready }}
+    secrets: inherit

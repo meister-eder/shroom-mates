@@ -32,7 +32,7 @@ function caddyPolicy(matcher: string): string {
 // kommen ebenfalls von dort (auf dem Server deckt `img-src https:` sie ab).
 const forMock = (policy: string) =>
   policy
-    .replaceAll("https://api.{$DOMAIN}", MOCK)
+    .replaceAll("https://api.{args[0]}", MOCK)
     .replace("img-src", `img-src ${MOCK}`);
 const SITE_POLICY = forMock(caddyPolicy("@site"));
 const CHECKOUT_POLICY = forMock(caddyPolicy("@checkout"));

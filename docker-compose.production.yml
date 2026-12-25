@@ -1,0 +1,32 @@
+# Production next to staging on the same server. Used together with the base file:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.production.yml
+# Own project, volumes, secrets and database (see DEPLOYMENT.md, "Going to production").
+#
+# Only one Caddy can hold ports 80/443: the one of the staging stack serves both. It
+# reaches these services through the shared network under their "production-" names;
+# their plain names (web, medusa, umami) would clash with staging there.
+services:
+  caddy:
+    profiles: ["never"]
+
+  medusa:
+    networks:
+      default:
+      edge:
+        aliases: [production-medusa]
+
+  web:
+    networks:
+      default:
+      edge:
+        aliases: [production-web]
+
+  umami:
+    networks:
+      default:
+      edge:
+        aliases: [production-umami]
+
+networks:
+  edge:
+    external: true

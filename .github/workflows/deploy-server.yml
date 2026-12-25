@@ -1,7 +1,6 @@
 # Deploys the server stack (docker-compose.yml + Caddyfile) to the netcup server.
-# Until go-live it runs as staging under staging.shroom-mates.de; production is
-# still GitHub Pages from `main`. Go-live = change the values under
-# "Server environment" below (plus SumUp live keys in the environment secrets).
+# On its own it deploys staging (staging.shroom-mates.de). deploy-production.yml
+# calls it with stack: production. The live site is still GitHub Pages from `main`.
 name: Deploy server
 
 on:
@@ -23,6 +22,17 @@ on:
         required: true
         default: shop
         type: string
+  workflow_call:
+    inputs:
+      branch:
+        required: true
+        type: string
+      stack:
+        required: true
+        type: string
+      public_checks:
+        required: true
+        type: boolean
 
 permissions:
   contents: read
@@ -34,11 +44,16 @@ concurrency:
 env:
   DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
   DEPLOY_USER: ${{ secrets.DEPLOY_USER || 'deploy' }}
-  DEPLOY_PATH: /opt/shroom-mates
-  # ── Server environment ──
-  DOMAIN: staging.shroom-mates.de
-  ROBOTS_TAG: noindex, nofollow
-  ALLOW_MANUAL_PAYMENT: 'true'
+  # ── Server environment: production only when called with stack: production ──
+  STACK: ${{ inputs.stack == 'production' && 'production' || 'staging' }}
+  DEPLOY_PATH: ${{ inputs.stack == 'production' && '/opt/shroom-mates-production' || '/opt/shroom-mates' }}
+  DOMAIN: ${{ inputs.stack == 'production' && 'shroom-mates.de' || 'staging.shroom-mates.de' }}
+  ROBOTS_TAG: ${{ inputs.stack == 'production' && 'all' || 'noindex, nofollow' }}
+  ALLOW_MANUAL_PAYMENT: ${{ inputs.stack == 'production' && 'false' || 'true' }}
+  COMPOSE_PROJECT_NAME: ${{ inputs.stack == 'production' && 'shroom-mates-production' || 'shroom-mates' }}
+  COMPOSE_FILE: ${{ inputs.stack == 'production' && 'docker-compose.yml:docker-compose.production.yml' || 'docker-compose.yml' }}
+  VOLUME_PREFIX: ${{ inputs.stack == 'production' && 'shroom-mates-production' || 'shroom-mates_test' }}
+  UMAMI_PORT: ${{ inputs.stack == 'production' && '3002' || '3001' }}
   # Content-Security-Policy-Report-Only only logs violations (see DEPLOYMENT.md, CSP)
   CSP_HEADER: Content-Security-Policy
 
@@ -50,7 +65,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.branch || github.sha }}
+          ref: ${{ inputs.branch || github.sha }}
 
       - name: Setup bun
         uses: oven-sh/setup-bun@v2
@@ -90,12 +105,12 @@ jobs:
   deploy-full:
     needs: build
     runs-on: ubuntu-latest
-    environment: netcup-test
+    environment: ${{ inputs.stack == 'production' && 'production' || 'netcup-test' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.branch || github.sha }}
+          ref: ${{ inputs.branch || github.sha }}
 
       # Secrets are sent over this connection, so the host key should be pinned:
       # DEPLOY_KNOWN_HOSTS = output of `ssh-keyscan <host>`, checked once by hand.
@@ -122,6 +137,7 @@ jobs:
             --exclude='.turbo' \
             --exclude='.env' \
             --exclude='/backups' \
+            --exclude='/sites/*.caddy' \
             -e "ssh -i ~/.ssh/deploy_key" \
             ./ "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/"
 
@@ -133,14 +149,19 @@ jobs:
           SUMUP_API_KEY: ${{ secrets.SUMUP_API_KEY }}
           SUMUP_MERCHANT_CODE: ${{ secrets.SUMUP_MERCHANT_CODE }}
         run: |
+          if [ "$STACK" = production ]; then
+            case "$SUMUP_API_KEY" in
+              "" | *sandbox*) echo "::error::Production needs the live SUMUP_API_KEY in the production environment."; exit 1 ;;
+            esac
+            [ -n "$SUMUP_MERCHANT_CODE" ] || { echo "::error::SUMUP_MERCHANT_CODE is missing in the production environment."; exit 1; }
+          fi
           if [ -z "$SUMUP_API_KEY" ] || [ -z "$SUMUP_MERCHANT_CODE" ]; then
             echo "::notice::SUMUP_API_KEY/SUMUP_MERCHANT_CODE not both set in the netcup-test environment — keeping the server's current SumUp credentials."
             exit 0
           fi
           printf 'SUMUP_API_KEY=%s\nSUMUP_MERCHANT_CODE=%s\n' "$SUMUP_API_KEY" "$SUMUP_MERCHANT_CODE" \
-            | ssh -i ~/.ssh/deploy_key "${DEPLOY_USER}@${DEPLOY_HOST}" '
+            | ssh -i ~/.ssh/deploy_key "${DEPLOY_USER}@${DEPLOY_HOST}" "cd ${DEPLOY_PATH} && "'
                 set -e
-                cd /opt/shroom-mates
                 touch .env
                 grep -v -E "^(SUMUP_API_KEY|SUMUP_MERCHANT_CODE)=" .env > .env.tmp || true
                 cat >> .env.tmp
@@ -152,14 +173,17 @@ jobs:
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: |
+          if [ -z "$RESEND_API_KEY" ] && [ "$STACK" = production ]; then
+            echo "::error::Production needs RESEND_API_KEY, otherwise buyers get no confirmation."
+            exit 1
+          fi
           if [ -z "$RESEND_API_KEY" ]; then
             echo "::notice::RESEND_API_KEY not set — the backend will only log emails."
             exit 0
           fi
           printf 'RESEND_API_KEY=%s\n' "$RESEND_API_KEY" \
-            | ssh -i ~/.ssh/deploy_key "${DEPLOY_USER}@${DEPLOY_HOST}" '
+            | ssh -i ~/.ssh/deploy_key "${DEPLOY_USER}@${DEPLOY_HOST}" "cd ${DEPLOY_PATH} && "'
                 set -e
-                cd /opt/shroom-mates
                 touch .env
                 grep -v -E "^RESEND_API_KEY=" .env > .env.tmp || true
                 cat >> .env.tmp
@@ -171,13 +195,14 @@ jobs:
       # /backups is excluded from the rsync above; a failed backup stops the deploy.
       - name: Back up the database
         run: |
-          ssh -i ~/.ssh/deploy_key "${DEPLOY_USER}@${DEPLOY_HOST}" "cd ${DEPLOY_PATH} && bash -s" << 'EOF'
+          ssh -i ~/.ssh/deploy_key "${DEPLOY_USER}@${DEPLOY_HOST}" "cd ${DEPLOY_PATH} && P=${COMPOSE_PROJECT_NAME} bash -s" << 'EOF'
             set -e
-            if ! docker inspect shroom-mates-postgres-1 >/dev/null 2>&1; then
+            if ! docker inspect "$P-postgres-1" >/dev/null 2>&1; then
               echo "No database yet, nothing to back up."
               exit 0
             fi
-            BACKUP_DIR="$PWD/backups/pre-deploy" bash scripts/backup-postgres.sh
+            CONTAINER_NAME="$P-postgres-1" MEDUSA_CONTAINER="$P-medusa-1" \
+              BACKUP_DIR="$PWD/backups/pre-deploy" bash scripts/backup-postgres.sh
           EOF
 
       - name: Deploy with Docker Compose
@@ -189,10 +214,15 @@ jobs:
             export ROBOTS_TAG="${ROBOTS_TAG}"
             export ALLOW_MANUAL_PAYMENT="${ALLOW_MANUAL_PAYMENT}"
             export CSP_HEADER="${CSP_HEADER}"
+            export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME}"
+            export COMPOSE_FILE="${COMPOSE_FILE}"
+            export VOLUME_PREFIX="${VOLUME_PREFIX}"
+            export UMAMI_PORT="${UMAMI_PORT}"
+            export CADDY_CONFIG_SHA="${{ hashFiles('Caddyfile') }}"
             export MEDUSA_PUBLISHABLE_KEY="${{ secrets.MEDUSA_PUBLISHABLE_KEY }}"
             docker compose pull postgres redis caddy umami
             docker compose build medusa web
-            docker compose up -d --remove-orphans --force-recreate || {
+            docker compose up -d --remove-orphans || {
               docker compose ps -a
               docker compose logs --tail=60 medusa web
               exit 1
@@ -202,7 +232,7 @@ jobs:
       # Quoted heredoc: everything below runs on the server, not on the runner.
       - name: Verify deployment
         run: |
-          ssh -i ~/.ssh/deploy_key "${DEPLOY_USER}@${DEPLOY_HOST}" "cd ${DEPLOY_PATH} && DOMAIN=${DOMAIN} bash -s" << 'EOF'
+          ssh -i ~/.ssh/deploy_key "${DEPLOY_USER}@${DEPLOY_HOST}" "cd ${DEPLOY_PATH} && export DOMAIN=${DOMAIN} COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME} COMPOSE_FILE=${COMPOSE_FILE} && bash -s" << 'EOF'
             health() {
               docker compose ps --format json \
                 | jq -r 'if type == "array" then .[] else . end | "\(.Name) \(.Health)"'
@@ -221,7 +251,24 @@ jobs:
             echo "✓ All services healthy"
           EOF
 
+      # Production has no Caddy of its own: add its hosts to the running one
+      - name: Route the production domain
+        if: inputs.stack == 'production'
+        run: |
+          echo "import environment ${DOMAIN} ${ROBOTS_TAG} production" \
+            | ssh -i ~/.ssh/deploy_key "${DEPLOY_USER}@${DEPLOY_HOST}" '
+                set -e
+                f=/opt/shroom-mates/sites/production.caddy
+                cat > "$f"
+                caddy="docker exec shroom-mates-caddy-1 caddy"
+                if ! $caddy validate --config /etc/caddy/Caddyfile; then
+                  rm "$f"
+                  exit 1
+                fi
+                $caddy reload --config /etc/caddy/Caddyfile'
+
       - name: Smoke test
+        if: inputs.stack != 'production' || inputs.public_checks
         run: |
           # Certificates are issued on first start, so allow a couple of minutes
           check() {
