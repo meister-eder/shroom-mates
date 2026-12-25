@@ -53,7 +53,7 @@ Alle vier Seiten zeigen den „Entwurf“-Banner, solange `<mark class="legal-op
 
 ## 4. Bilder
 
-- [ ] **B** Produktbilder fehlen auf Staging (Shop, Produkt, Warenkorb): Bild-URLs in der Staging-DB zeigen noch auf die alte sslip-Adresse, per SQL auf `https://api.staging.shroom-mates.de/static/...` umschreiben. Für Produktion von Anfang an richtige `MEDUSA_BACKEND_URL` beim Seed.
+- [x] Produktbilder auf Staging: Einmal-Skript beim Deploy stellt alte Bild-Adressen auf `MEDUSA_BACKEND_URL` um.
 - [ ] Produktbilder sind Sammelfotos: alle Growkits teilen `growkits.jpg`, beide Tinkturen `tinkturen.jpeg` (Seed). Eigene Fotos je Produkt hochladen.
 - [ ] Tinkturen-Seite: „Reishi + Cordyceps“ nutzt das generische `mushrooms.jpg`, Alt-Text behauptet „Getrocknete Reishi-Pilze“. Richtiges Foto oder Alt-Text anpassen (TODO.md M14, auch Titel über Flaschenetikett).
 - [ ] Growkits-Seite „So funktioniert's“: 6 von 7 Schritten zeigen farbige Platzhalter-Kacheln mit Rasterpunkten, nur „Ernten“ hat ein Foto.

@@ -207,6 +207,16 @@ docker cp shroom-mates-medusa-1:/app/static/<file> .
 docker exec shroom-mates-medusa-1 rm /app/static/<file>
 ```
 
+### Medusa updates
+
+Back up first; migrations can't be undone. The container only applies safe link changes on start.
+Changed link tables need one manual run after the update (2.25 changes `required_quantity` in
+`product_variant_inventory_item` from integer to numeric):
+
+```bash
+docker compose exec medusa npx medusa db:migrate --execute-all-links
+```
+
 ### Payments without an order
 
 `backend/src/jobs/reconcile-payments.ts` runs every 10 minutes. It completes orders whose SumUp

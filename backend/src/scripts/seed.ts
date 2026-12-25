@@ -48,7 +48,7 @@ import {
   updateStoresStep,
   updateStoresWorkflow,
 } from "@medusajs/medusa/core-flows";
-import { ApiKey } from "../../.medusa/types/query-entry-points";
+import type { ApiKeyDTO } from "@medusajs/framework/types";
 
 const updateStoreCurrencies = createWorkflow(
   "update-store-currencies",
@@ -417,7 +417,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
 
   // ─── Publishable API Key ───────────────────────────────────────────────────────
   logger.info("Seeding publishable API key data...");
-  let publishableApiKey: ApiKey | null = null;
+  let publishableApiKey: Pick<ApiKeyDTO, "id"> | null = null;
   const { data } = await query.graph({
     entity: "api_key",
     fields: ["id"],
@@ -440,7 +440,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         ],
       },
     });
-    publishableApiKey = publishableApiKeyResult as ApiKey;
+    publishableApiKey = publishableApiKeyResult;
   }
 
   await linkSalesChannelsToApiKeyWorkflow(container).run({
