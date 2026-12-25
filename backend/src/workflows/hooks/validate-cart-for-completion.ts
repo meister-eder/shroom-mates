@@ -14,12 +14,25 @@ export function validateCartForCompletion(
   cart: any,
   { manualAllowed }: { manualAllowed: boolean },
 ): void {
+  // Completing a completed cart returns its order. Throwing here would make
+  // Medusa refund the payment of an existing order.
+  if (cart.completed_at) return;
+
   // Medusa completes zero-total carts without a payment session, so an empty
   // cart would become a 0,00 € order. Never allow that.
   if (!cart.items?.length) {
     throw new MedusaError(
       MedusaError.Types.INVALID_DATA,
       "Cannot complete a cart without items.",
+    );
+  }
+
+  // The checkout always collects these; direct API calls might not.
+  const address = cart.shipping_address;
+  if (!cart.email || !address?.address_1 || !address?.postal_code || !address?.city) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      "Cannot complete a cart without email and shipping address.",
     );
   }
 

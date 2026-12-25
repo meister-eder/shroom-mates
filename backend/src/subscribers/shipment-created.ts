@@ -46,6 +46,7 @@ export default async function shipmentCreatedHandler({
     template: "shipment-created",
     content: shipmentEmail(order, tracking),
     data: { order_id: order.id, fulfillment_id: data.id },
+    idempotency_key: `shipment-created:${data.id}`,
   });
 }
 

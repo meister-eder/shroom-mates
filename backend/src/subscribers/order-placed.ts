@@ -56,6 +56,8 @@ export default async function orderPlacedHandler({
             template: "order-placed",
             content: orderPlacedEmail(emailOrder),
             data: { order_id: order.id },
+            // The event is retried when a mail fails; don't repeat sent ones.
+            idempotency_key: `order-placed:${order.id}`,
           },
         ]
       : []),
@@ -65,6 +67,7 @@ export default async function orderPlacedHandler({
       template: "shop-new-order",
       content: shopNewOrderEmail(emailOrder, adminUrl),
       data: { order_id: order.id },
+      idempotency_key: `shop-new-order:${order.id}`,
     },
   ];
 

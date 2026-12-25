@@ -3,6 +3,7 @@ import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils";
 import { shopWithdrawalEmail, withdrawalReceivedEmail } from "../../../lib/emails";
 import { WITHDRAWAL_MODULE } from "../../../modules/withdrawal";
 import type WithdrawalModuleService from "../../../modules/withdrawal/service";
+import { confirmationAllowed } from "./rate-limit";
 import type { CreateWithdrawalBody } from "./validators";
 
 /**
@@ -55,20 +56,31 @@ export async function POST(
     ? `${(process.env.MEDUSA_BACKEND_URL || "").replace(/\/+$/, "")}/app/orders/${orderId}`
     : undefined;
 
+  const confirm = confirmationAllowed();
+  if (!confirm) {
+    logger.error(
+      `Withdrawal ${withdrawal.id}: hourly limit for confirmations reached, none sent to the customer. Please confirm by hand.`,
+    );
+  }
+
   try {
     await notifications.createNotifications([
-      {
-        to: body.email,
-        channel: "email",
-        template: "withdrawal-received",
-        content: withdrawalReceivedEmail(forEmail),
-        data: { withdrawal_id: withdrawal.id },
-      },
+      ...(confirm
+        ? [
+            {
+              to: body.email,
+              channel: "email",
+              template: "withdrawal-received",
+              content: withdrawalReceivedEmail(forEmail),
+              data: { withdrawal_id: withdrawal.id },
+            },
+          ]
+        : []),
       {
         to: process.env.SHOP_NOTIFICATION_EMAIL || "hey@shroom-mates.de",
         channel: "email",
         template: "shop-withdrawal",
-        content: shopWithdrawalEmail(forEmail, adminUrl),
+        content: shopWithdrawalEmail(forEmail, adminUrl, confirm),
         data: { withdrawal_id: withdrawal.id },
       },
     ]);
