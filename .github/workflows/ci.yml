@@ -130,8 +130,10 @@ jobs:
       - name: Run integration tests
         working-directory: backend
         env:
-          DATABASE_URL: postgres://test:test@localhost:5432/medusa-test
+          DB_HOST: localhost
+          DB_USERNAME: test
+          DB_PASSWORD: test
           JWT_SECRET: test-jwt-secret-ci-only
           COOKIE_SECRET: test-cookie-secret-ci-only
           NODE_ENV: test
-        run: npx jest --passWithNoTests
+        run: npm run test:integration:http
