@@ -59,11 +59,15 @@ class ResendNotificationService extends AbstractNotificationProviderService {
       );
     }
 
+    const idempotencyKey = (notification as { idempotency_key?: string | null })
+      .idempotency_key;
     const response = await fetch(RESEND_API, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${this.options_.apiKey}`,
         "Content-Type": "application/json",
+        // A retry after a timeout may repeat a mail Resend already accepted.
+        ...(idempotencyKey && { "Idempotency-Key": idempotencyKey }),
       },
       body: JSON.stringify({
         from: notification.from || this.options_.from,

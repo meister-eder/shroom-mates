@@ -37,7 +37,11 @@ for (const width of [390, 1280, 1512]) {
       await page.goto(`${WEB}${path}`);
       if (NOT_YET_MIGRATED.has(path)) continue;
       // Shop-Seiten hydrieren erst im Browser
-      await page.locator("main h1").first().waitFor({ timeout: 10_000 }).catch(() => {});
+      await page
+        .locator("main h1")
+        .first()
+        .waitFor({ timeout: 10_000 })
+        .catch(() => {});
       const m = await page.evaluate(() => {
         const h1s = document.querySelectorAll("main h1");
         const h1 = h1s[0] as HTMLElement | undefined;

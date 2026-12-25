@@ -44,13 +44,8 @@ const onCartPage = /^\/shop\/(cart|checkout)(\/|$)/.test(Astro.url.pathname);
 }
 
 <script>
-  import {
-    $cartItemCount,
-    $regionId,
-    getCartId,
-    initCart,
-    toggleCartSidebar,
-  } from "@lib/stores/cart";
+  import { initCart, toggleCartSidebar } from "@lib/stores/cart";
+  import { $cartItemCount, $regionId } from "@lib/stores/cart-state";
 
   for (const button of document.querySelectorAll<HTMLElement>(
     "[data-cart-button]",
@@ -65,12 +60,7 @@ const onCartPage = /^\/shop\/(cart|checkout)(\/|$)/.test(Astro.url.pathname);
       button.addEventListener("click", () => toggleCartSidebar());
     }
     const regionId = button.dataset.regionId;
-    if (regionId) {
-      $regionId.set(regionId);
-      initCart();
-    } else if (getCartId()) {
-      // Prerendered page without region: load the existing cart (and its region)
-      initCart();
-    }
+    if (regionId) $regionId.set(regionId);
   }
+  initCart();
 </script>

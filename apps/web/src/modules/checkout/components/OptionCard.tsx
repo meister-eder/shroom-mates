@@ -31,8 +31,10 @@ export const OptionCard = ({
         name={name}
         value={value}
         checked={checked}
-        disabled={disabled}
-        onChange={() => onSelect(value)}
+        aria-disabled={disabled || undefined}
+        onChange={() => {
+          if (!disabled) onSelect(value);
+        }}
         className="optcard-radio"
       />
       {children}

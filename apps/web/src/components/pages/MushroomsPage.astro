@@ -264,7 +264,7 @@ const mushrooms = await Promise.all(
   .band__inner {
     position: relative;
     width: 100%;
-    max-width: var(--container, 1280px);
+    max-width: calc(var(--container) - 2 * var(--gutter));
     margin-inline: auto;
   }
 

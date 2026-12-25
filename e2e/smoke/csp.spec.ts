@@ -98,10 +98,7 @@ test.describe("Content-Security-Policy (erzwungen)", () => {
   });
 
   test("Hashes im Caddyfile = Insel-Skripte des installierten Astro", async () => {
-    const runtime = path.join(
-      ROOT,
-      "apps/web/node_modules/astro/dist/runtime",
-    );
+    const runtime = path.join(ROOT, "apps/web/node_modules/astro/dist/runtime");
     const files = [
       "server/astro-island.prebuilt.js",
       ...["idle", "load", "media", "only", "visible"].map(
@@ -109,27 +106,32 @@ test.describe("Content-Security-Policy (erzwungen)", () => {
       ),
     ];
     const expected = await Promise.all(
-      files.map(
-        async (f) =>
-          sha256(
-            (await import(pathToFileURL(path.join(runtime, f)).href)).default,
-          ),
+      files.map(async (f) =>
+        sha256(
+          (await import(pathToFileURL(path.join(runtime, f)).href)).default,
+        ),
       ),
     );
     const scriptSrc = SITE_POLICY.match(/script-src ([^;]+)/)?.[1] ?? "";
     const actual = [...scriptSrc.matchAll(/'(sha256-[^']+)'/g)].map(
       (m) => m[1],
     );
-    expect(actual, "Caddyfile: script-src-Hashes in dieser Reihenfolge").toEqual(
-      expected,
-    );
+    expect(
+      actual,
+      "Caddyfile: script-src-Hashes in dieser Reihenfolge",
+    ).toEqual(expected);
   });
 
-  test("Kasse erlaubt unsafe-eval, der Rest der Seite nicht", async () => {
-    expect(CHECKOUT_POLICY).toContain("'unsafe-eval'");
+  test("Kasse weicht nur für SumUp und 3-D Secure vom Rest der Seite ab", async () => {
     expect(SITE_POLICY).not.toContain("'unsafe-eval'");
-    const strip = (p: string) => p.replace(" 'unsafe-eval'", "");
-    expect(strip(CHECKOUT_POLICY)).toBe(SITE_POLICY);
+    expect(CHECKOUT_POLICY).toContain("'unsafe-eval'");
+    // 3-D Secure zeigt die Seite der Kundenbank: frame-src und form-action offen
+    const shared = (p: string) =>
+      p
+        .replace(" 'unsafe-eval'", "")
+        .split("; ")
+        .filter((d) => !/^(frame-src|form-action) /.test(d));
+    expect(shared(CHECKOUT_POLICY)).toEqual(shared(SITE_POLICY));
   });
 
   test("Pilzkorb: Produkt, Korb, Kasse hydrieren", async ({ page }) => {

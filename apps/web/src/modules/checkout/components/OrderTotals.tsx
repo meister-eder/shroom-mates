@@ -2,6 +2,7 @@ import { convertToLocale } from "@lib/utils/money";
 
 interface OrderTotalsProps {
   currencyCode: string;
+  /** Before discounts; the discount has its own line. */
   itemTotal?: number | null;
   shippingTotal?: number | null;
   shippingLabel?: string;

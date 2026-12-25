@@ -1,6 +1,6 @@
 import { flyToCart } from "@lib/fly-to-cart";
 import { storeApi } from "@lib/store-api";
-import { addToCart } from "@lib/stores/cart";
+import { addToCart, cartErrorText, MAX_QUANTITY } from "@lib/stores/cart";
 import { showErrorToast } from "@lib/stores/toast";
 import { basePriceLabel } from "@lib/utils/base-price";
 import {
@@ -43,7 +43,6 @@ interface Props {
   regionId: string;
 }
 
-const MAX_QTY = 10;
 /** From this stock level on the page says "Nur noch N Stück da" */
 const LOW_STOCK = 5;
 
@@ -113,7 +112,6 @@ export const ProductActions = ({
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [productId, regionId]);
 
   const selectedVariant = useMemo(() => {
@@ -159,8 +157,8 @@ export const ProductActions = ({
     !selectedVariant.allow_backorder &&
     typeof selectedVariant.inventory_quantity === "number" &&
     selectedVariant.inventory_quantity > 0
-      ? Math.min(MAX_QTY, selectedVariant.inventory_quantity)
-      : MAX_QTY;
+      ? Math.min(MAX_QUANTITY, selectedVariant.inventory_quantity)
+      : MAX_QUANTITY;
 
   const handleOptionSelect = (optionId: string, valueId: string) => {
     setSelectedOptions((prev) => ({ ...prev, [optionId]: valueId }));
@@ -168,18 +166,18 @@ export const ProductActions = ({
   };
 
   const handleAddToCart = async () => {
-    if (!selectedVariant || isAdding) return;
+    if (!selectedVariant || !canAdd) return;
 
     setIsAdding(true);
     try {
-      await addToCart(selectedVariant.id, quantity, { openSidebar: false });
+      await addToCart(selectedVariant.id, quantity);
       flyToCart(addButton.current);
       setJustAdded(true);
       clearTimeout(addedTimer.current);
       addedTimer.current = setTimeout(() => setJustAdded(false), 2200);
     } catch (error) {
       console.error("Failed to add item to cart:", error);
-      showErrorToast("Lade die Seite neu und versuch es nochmal.");
+      showErrorToast(cartErrorText(error));
     } finally {
       setIsAdding(false);
     }
@@ -195,8 +193,12 @@ export const ProductActions = ({
       ? selectedVariant.inventory_quantity
       : null;
 
-  const isAddToCardButtonDisabled =
-    !selectedVariant || isLoadingVariants || !inStock || isAdding;
+  // Without a price Medusa can't sell the variant (e.g. missing in admin).
+  const hasPrice =
+    !!selectedVariant &&
+    !!getPricesForVariant(selectedVariant as unknown as ProductVariant);
+  const canAdd =
+    !!selectedVariant && hasPrice && !isLoadingVariants && inStock && !isAdding;
 
   if (options.length === 0) {
     return null;
@@ -206,9 +208,11 @@ export const ProductActions = ({
     ? "Wird hinzugefügt…"
     : justAdded
       ? "Liegt im Körbchen ✓"
-      : selectedVariant && !isLoadingVariants && !inStock
-        ? "Ausverkauft"
-        : "Rein ins Körbchen";
+      : selectedVariant && !hasPrice
+        ? "Gerade nicht verfügbar"
+        : selectedVariant && !isLoadingVariants && !inStock
+          ? "Ausverkauft"
+          : "Rein ins Körbchen";
 
   return (
     <div className="buy-box">
@@ -271,7 +275,7 @@ export const ProductActions = ({
           type="button"
           ref={addButton}
           className="btn btn--primary buy-bar__add"
-          disabled={isAddToCardButtonDisabled}
+          aria-disabled={!canAdd}
           onClick={handleAddToCart}
         >
           {buttonLabel}

@@ -5,8 +5,11 @@ import { Image } from "astro:assets";
 import Layout from "@layouts/Layout.astro";
 import { listProducts, retrieveProduct } from "@lib/data/products";
 import { getRegion } from "@lib/data/regions";
+import { markUnavailable, unavailable } from "@lib/unavailable";
+import { basePriceLabel } from "@lib/utils/base-price";
 import { getProductPrice } from "@lib/utils/get-product-price";
 import { serverImageSrc } from "@lib/utils/image";
+import { isProductInStock } from "@lib/utils/is-product-in-stock";
 import { stickerColor } from "@lib/utils/product-color";
 import ImageCarouselWrapper from "@modules/products/components/product-details/image-carousel/ImageCarouselWrapper.astro";
 import { ProductActions } from "@modules/products/components/product-details/ProductActions";
@@ -24,7 +27,7 @@ if (!handle) {
 const region = await getRegion();
 
 if (!region) {
-  return Astro.rewrite("/404/");
+  return unavailable(Astro.rewrite);
 }
 
 let product: Awaited<ReturnType<typeof retrieveProduct>> | undefined;
@@ -35,6 +38,7 @@ try {
 } catch (e) {
   error = e instanceof Error ? e : new Error("Unknown error");
   console.error(error);
+  markUnavailable(Astro.response);
 }
 
 if (product === null) {
@@ -134,10 +138,9 @@ if (product) {
       url: productUrl,
       price: Number(v.calculated_price!.calculated_amount).toFixed(2),
       priceCurrency: "EUR",
-      availability:
-        v.inventory_quantity == null || v.inventory_quantity > 0
-          ? "https://schema.org/InStock"
-          : "https://schema.org/OutOfStock",
+      availability: isProductInStock(v)
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
       shippingDetails: {
         "@type": "OfferShippingDetails",
@@ -349,6 +352,12 @@ import MatesLogo from "@shroom-mates/ui/MatesLogo.astro";
             <ul class="pairs__grid" role="list">
               {related.map((p) => {
                 const price = getProductPrice({ productVariants: p.variants ?? [] }).cheapestPrice;
+                const basePrice = basePriceLabel(
+                  price?.calculated_price_number,
+                  price?.currency_code,
+                  price?.variant_title,
+                  p.title,
+                );
                 const src = p.thumbnail ?? p.images?.[0]?.url;
                 return (
                   <li class={`pair-card pair-card--${stickerColor({ handle: p.handle, title: p.title })}`}>
@@ -369,7 +378,13 @@ import MatesLogo from "@shroom-mates/ui/MatesLogo.astro";
                       <a href={`/shop/${p.handle}/`} class="pair-card__title">
                         {p.title}
                       </a>
-                      {price && <span class="pair-card__price">{price.calculated_price}</span>}
+                      {price && (
+                        <span class="pair-card__price">
+                          {(p.variants?.length ?? 0) > 1 && "ab "}
+                          {price.calculated_price}
+                          {basePrice && <span class="nowrap"> ({basePrice})</span>}
+                        </span>
+                      )}
                     </span>
                   </li>
                 );

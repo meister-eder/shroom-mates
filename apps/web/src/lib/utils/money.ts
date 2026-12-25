@@ -1,26 +1,13 @@
-import { isEmpty } from "./is-empty";
-
-type ConvertToLocaleParams = {
-  amount: number;
-  currencyCode: string;
-  minimumFractionDigits?: number;
-  maximumFractionDigits?: number;
-  locale?: string;
-};
-
 export const convertToLocale = ({
   amount,
   currencyCode,
-  minimumFractionDigits,
-  maximumFractionDigits,
-  locale = "de-DE",
-}: ConvertToLocaleParams) => {
-  return currencyCode && !isEmpty(currencyCode)
-    ? new Intl.NumberFormat(locale, {
+}: {
+  amount: number;
+  currencyCode: string;
+}): string =>
+  currencyCode
+    ? new Intl.NumberFormat("de-DE", {
         style: "currency",
         currency: currencyCode,
-        minimumFractionDigits,
-        maximumFractionDigits,
       }).format(amount)
     : amount.toString();
-};

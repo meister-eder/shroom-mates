@@ -6,13 +6,16 @@ import {
 } from "@medusajs/framework/utils";
 import { processPaymentWorkflowId } from "@medusajs/medusa/core-flows";
 import { type PaymentProblem, paymentRefundedEmail, shopPaymentAlertEmail } from "./emails";
+import { sendEmailsOnce } from "./notify";
 
 const SUMUP_PROVIDER_ID = "pp_sumup_sumup";
 const MINUTE = 60 * 1000;
 /** Younger payments are left to the browser and the webhook. */
 const MIN_AGE = 10 * MINUTE;
 const MAX_AGE = 48 * 60 * MINUTE;
-const BATCH = 200;
+const PAGE = 200;
+/** Upper bound per run, so a flood of abandoned checkouts can't block it. */
+const MAX_PAGES = 10;
 
 /**
  * SumUp takes the money before Medusa creates the order. Normally the browser
@@ -31,6 +34,22 @@ export async function reconcilePayments(container: MedusaContainer, now = Date.n
 }
 
 type Range = { $gte: Date; $lte: Date };
+type Page = { take: number; skip: number; order: { created_at: "DESC" } };
+
+/** Reads everything before processing, which changes what the filter matches. */
+async function allPages<T>(load: (page: Page) => Promise<{ data: T[] }>): Promise<T[]> {
+  const rows: T[] = [];
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const { data } = await load({
+      take: PAGE,
+      skip: page * PAGE,
+      order: { created_at: "DESC" },
+    });
+    rows.push(...data);
+    if (data.length < PAGE) break;
+  }
+  return rows;
+}
 
 async function completeMissedPayments(container: MedusaContainer, created_at: Range) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER);
@@ -38,12 +57,15 @@ async function completeMissedPayments(container: MedusaContainer, created_at: Ra
   const payments = container.resolve(Modules.PAYMENT);
   const workflows = container.resolve(Modules.WORKFLOW_ENGINE);
 
-  const { data: sessions } = await query.graph({
-    entity: "payment_session",
-    fields: ["id", "data", "payment.id"],
-    filters: { provider_id: SUMUP_PROVIDER_ID, authorized_at: null, created_at } as object,
-    pagination: { take: BATCH, order: { created_at: "ASC" } },
-  });
+  // Newest first: a paid one is most likely among those.
+  const sessions = await allPages((pagination) =>
+    query.graph({
+      entity: "payment_session",
+      fields: ["id", "data", "payment.id"],
+      filters: { provider_id: SUMUP_PROVIDER_ID, authorized_at: null, created_at } as object,
+      pagination,
+    }),
+  );
 
   for (const session of sessions) {
     const checkoutId = session.data?.id;
@@ -66,22 +88,23 @@ async function completeMissedPayments(container: MedusaContainer, created_at: Ra
 async function reportPaymentsWithoutOrder(container: MedusaContainer, created_at: Range) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER);
   const query = container.resolve(ContainerRegistrationKeys.QUERY);
-  const notifications = container.resolve(Modules.NOTIFICATION);
 
-  const { data: payments } = await query.graph({
-    entity: "payment",
-    fields: [
-      "id",
-      "amount",
-      "currency_code",
-      "captured_at",
-      "data",
-      "payment_collection_id",
-      "refunds.amount",
-    ],
-    filters: { provider_id: SUMUP_PROVIDER_ID, created_at } as object,
-    pagination: { take: BATCH, order: { created_at: "DESC" } },
-  });
+  const payments = await allPages((pagination) =>
+    query.graph({
+      entity: "payment",
+      fields: [
+        "id",
+        "amount",
+        "currency_code",
+        "captured_at",
+        "data",
+        "payment_collection_id",
+        "refunds.amount",
+      ],
+      filters: { provider_id: SUMUP_PROVIDER_ID, created_at } as object,
+      pagination,
+    }),
+  );
   const captured = payments.filter((p) => p.captured_at);
   if (!captured.length) return;
 
@@ -118,7 +141,7 @@ async function reportPaymentsWithoutOrder(container: MedusaContainer, created_at
     };
     const state = isRefunded ? "refunded" : "open";
     try {
-      await notifications.createNotifications([
+      await sendEmailsOnce(container, [
         {
           to: process.env.SHOP_NOTIFICATION_EMAIL || "hey@shroom-mates.de",
           channel: "email",

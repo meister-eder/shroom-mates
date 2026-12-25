@@ -55,13 +55,21 @@ test("Umami: Bestellseite sendet normalisierte URL, Kauf ohne Bestell-ID", async
   // Bestellung über den Medusa-Mock anlegen (Warenkorb im Browser, dann abschließen)
   const mock = process.env.VISUAL_MOCK_URL ?? "http://localhost:9010";
   const headers = { "x-publishable-api-key": "pk_test" };
-  const regions = await (await request.get(`${mock}/store/regions`, { headers })).json();
+  const regions = await (
+    await request.get(`${mock}/store/regions`, { headers })
+  ).json();
   const products = await (
-    await request.get(`${mock}/store/products?region_id=${regions.regions[0].id}`, { headers })
+    await request.get(
+      `${mock}/store/products?region_id=${regions.regions[0].id}`,
+      { headers },
+    )
   ).json();
   const variant = products.products[0].variants[0].id;
   const { cart } = await (
-    await request.post(`${mock}/store/carts`, { headers, data: { region_id: regions.regions[0].id } })
+    await request.post(`${mock}/store/carts`, {
+      headers,
+      data: { region_id: regions.regions[0].id },
+    })
   ).json();
   await request.post(`${mock}/store/carts/${cart.id}/line-items`, {
     headers,
@@ -81,7 +89,9 @@ test("Umami: Bestellseite sendet normalisierte URL, Kauf ohne Bestell-ID", async
     },
   });
   const { shipping_options } = await (
-    await request.get(`${mock}/store/shipping-options?cart_id=${cart.id}`, { headers })
+    await request.get(`${mock}/store/shipping-options?cart_id=${cart.id}`, {
+      headers,
+    })
   ).json();
   await post(`/store/carts/${cart.id}/shipping-methods`, {
     option_id: shipping_options[0].id,
@@ -89,13 +99,20 @@ test("Umami: Bestellseite sendet normalisierte URL, Kauf ohne Bestell-ID", async
   const { payment_collection } = await post("/store/payment-collections", {
     cart_id: cart.id,
   });
-  await post(`/store/payment-collections/${payment_collection.id}/payment-sessions`, {
-    provider_id: "pp_system_default",
-  });
+  await post(
+    `/store/payment-collections/${payment_collection.id}/payment-sessions`,
+    {
+      provider_id: "pp_system_default",
+    },
+  );
   const done = await post(`/store/carts/${cart.id}/complete`, {});
   const orderId: string = done.order.id;
 
-  const sent: { url?: string; name?: string; data?: Record<string, unknown> }[] = [];
+  const sent: {
+    url?: string;
+    name?: string;
+    data?: Record<string, unknown>;
+  }[] = [];
   await page.route("**/stats/s.js", (route) =>
     route.fulfill({ contentType: "application/javascript", body: STUB }),
   );

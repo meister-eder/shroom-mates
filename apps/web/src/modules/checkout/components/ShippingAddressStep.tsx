@@ -19,17 +19,13 @@ import { CheckoutStep } from "./CheckoutStep";
 type AddressIssue = { field: keyof AddressValues; message: string };
 function addressFormatIssues(a: AddressValues): AddressIssue[] {
   const issues: AddressIssue[] = [];
-  if (a.address.trim() && !/\d/.test(a.address)) {
+  if (a.address && !/\d/.test(a.address)) {
     issues.push({
       field: "address",
       message: "Bitte gib auch die Hausnummer an",
     });
   }
-  if (
-    a.country === "de" &&
-    a.postalCode.trim() &&
-    !/^\d{5}$/.test(a.postalCode.trim())
-  ) {
+  if (a.country === "de" && a.postalCode && !/^\d{5}$/.test(a.postalCode)) {
     issues.push({
       field: "postalCode",
       message: "Bitte gib eine gültige fünfstellige PLZ ein",
@@ -39,32 +35,33 @@ function addressFormatIssues(a: AddressValues): AddressIssue[] {
 }
 
 const addressSchema = z.object({
-  firstName: z.string().min(1, "Vorname ist erforderlich"),
-  lastName: z.string().min(1, "Nachname ist erforderlich"),
-  address: z.string().min(1, "Adresse ist erforderlich"),
-  company: z.string(),
-  postalCode: z.string().min(1, "PLZ ist erforderlich"),
-  city: z.string().min(1, "Stadt ist erforderlich"),
-  country: z.string().min(1, "Land ist erforderlich"),
-  province: z.string(),
+  firstName: z.string().trim().min(1, "Vorname ist erforderlich"),
+  lastName: z.string().trim().min(1, "Nachname ist erforderlich"),
+  address: z.string().trim().min(1, "Adresse ist erforderlich"),
+  company: z.string().trim(),
+  postalCode: z.string().trim().min(1, "PLZ ist erforderlich"),
+  city: z.string().trim().min(1, "Stadt ist erforderlich"),
+  country: z.string().trim().min(1, "Land ist erforderlich"),
+  province: z.string().trim(),
 });
 
 // Billing fields are bare strings — validated conditionally via superRefine
 const billingSchema = z.object({
-  firstName: z.string(),
-  lastName: z.string(),
-  address: z.string(),
-  company: z.string(),
-  postalCode: z.string(),
-  city: z.string(),
-  country: z.string(),
-  province: z.string(),
+  firstName: z.string().trim(),
+  lastName: z.string().trim(),
+  address: z.string().trim(),
+  company: z.string().trim(),
+  postalCode: z.string().trim(),
+  city: z.string().trim(),
+  country: z.string().trim(),
+  province: z.string().trim(),
 });
 
 const formSchema = z
   .object({
     email: z
       .string()
+      .trim()
       .min(1, "E-Mail ist erforderlich")
       .refine(
         (val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val),
@@ -72,8 +69,9 @@ const formSchema = z
       ),
     phone: z
       .string()
+      .trim()
       .refine(
-        (val) => !val.trim() || /^\+?[\d\s()/-]{6,}$/.test(val.trim()),
+        (val) => !val || /^\+?[\d\s()/-]{6,}$/.test(val),
         "Bitte gib eine gültige Telefonnummer ein",
       ),
     billingSameAsShipping: z.boolean(),
@@ -101,7 +99,7 @@ const formSchema = z
     ];
 
     for (const [field, message] of required) {
-      if (!billing[field].trim()) {
+      if (!billing[field]) {
         ctx.addIssue({ code: "custom", path: ["billing", field], message });
       }
     }
@@ -180,6 +178,7 @@ export const ShippingAddressStep = ({
 }: ShippingAddressStepProps) => {
   const [submitError, setSubmitError] = useState("");
   const cartInitialized = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const {
     register,
@@ -189,6 +188,7 @@ export const ShippingAddressStep = ({
     formState: { errors, isSubmitting },
   } = useForm<CheckoutFormValues>({
     resolver: zodResolver(formSchema),
+    shouldFocusError: false,
     defaultValues: {
       email: "",
       phone: "",
@@ -221,7 +221,17 @@ export const ShippingAddressStep = ({
 
   const billingSameAsShipping = watch("billingSameAsShipping");
 
+  // react-hook-form would focus the field that was registered first (e-mail),
+  // not the first one on the page.
+  const focusFirstError = () =>
+    requestAnimationFrame(() =>
+      formRef.current
+        ?.querySelector<HTMLElement>('[aria-invalid="true"]')
+        ?.focus(),
+    );
+
   const onSubmit = async (data: CheckoutFormValues) => {
+    if (isSubmitting) return;
     setSubmitError("");
     try {
       const shippingAddress = {
@@ -268,7 +278,11 @@ export const ShippingAddressStep = ({
 
   return (
     <CheckoutStep number={1} title="Adresse" state="active">
-      <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form
+        ref={formRef}
+        onSubmit={handleSubmit(onSubmit, focusFirstError)}
+        noValidate
+      >
         <div className="shop-stack">
           <AddressFields
             prefix="shipping"
@@ -353,7 +367,7 @@ export const ShippingAddressStep = ({
 
           <button
             type="submit"
-            disabled={isSubmitting}
+            aria-disabled={isSubmitting}
             className="btn btn--primary btn--block"
           >
             {isSubmitting ? "Wird gespeichert..." : "Weiter zur Lieferung"}

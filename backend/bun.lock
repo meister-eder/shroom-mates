@@ -9,7 +9,7 @@
         "@medusajs/cli": "2.25.4",
         "@medusajs/framework": "2.25.4",
         "@medusajs/medusa": "2.25.4",
-        "medusa-payment-sumup": "github:meister-eder/medusa-payment-sumup#dd191f37773b8aa793faa6d3aab02870fc77bf1c",
+        "medusa-payment-sumup": "github:meister-eder/medusa-payment-sumup#2594a7afed83b7195c2fa2bf77f9f133c390250e",
       },
       "devDependencies": {
         "@medusajs/test-utils": "2.25.4",
@@ -1768,7 +1768,7 @@
 
     "media-typer": ["media-typer@1.1.1", "", {}, "sha512-yz3xRaG20c6/BOzvYoDaGtPmGscs7YivItZEEqe6GbwNfHuxu9YNmvnEkMzKldAGY4/80pRcQRZSEnhquk9XuQ=="],
 
-    "medusa-payment-sumup": ["medusa-payment-sumup@github:meister-eder/medusa-payment-sumup#dd191f3", { "peerDependencies": { "@medusajs/framework": "^2.5.0", "@medusajs/medusa": "^2.5.0" } }, "meister-eder-medusa-payment-sumup-dd191f3", "sha512-A30l+BPZ3W9idhKlV2ApT4ai2wrh3KG/0JJpkGbiiqoP57gLwcYN4fj6q3L+ni4dfLv9e6reT3BJXiW7jTJEUg=="],
+    "medusa-payment-sumup": ["medusa-payment-sumup@github:meister-eder/medusa-payment-sumup#2594a7a", { "peerDependencies": { "@medusajs/framework": "^2.5.0", "@medusajs/medusa": "^2.5.0" } }, "meister-eder-medusa-payment-sumup-2594a7a", "sha512-tfBgdZ5JUXV5tF4W66AisvPsawFVGrm3X/1cxLJkNwY0qzTtgrRIazLIb76TS4cICh+vJyojayBySS0D8mbEnA=="],
 
     "merge-descriptors": ["merge-descriptors@2.0.0", "", {}, "sha512-Snk314V5ayFLhp3fkUREub6WtjBfPdCPY1Ln8/8munuLuiYhsABgBVWsozAG+MWMbVEvcdcpbi9R7ww22l9Q3g=="],
 

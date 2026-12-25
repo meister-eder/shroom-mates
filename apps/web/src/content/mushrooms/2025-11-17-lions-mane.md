@@ -1,5 +1,5 @@
 ---
-title: Lion's mane
+title: Lion's Mane
 image: "../../assets/images/fotos/lions-mane-makro.jpg"
 imageAlt: Lion's Mane Vitalpilz aus Leipzig - Igel-Stachelbart von shroom-mates
 latinName: "Hericium erinaceus"

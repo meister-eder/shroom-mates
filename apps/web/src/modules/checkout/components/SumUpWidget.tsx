@@ -87,6 +87,7 @@ export const SumUpWidget = ({
     let cancelled = false;
     let instance: { unmount?: () => void; submit?: () => void } | void;
     let loaded = false;
+    let lastSubmit = 0;
     const loadTimer = window.setTimeout(() => {
       if (!cancelled && !loaded) callbacks.current.onLoadError();
     }, SUMUP_LOAD_TIMEOUT_MS);
@@ -108,7 +109,16 @@ export const SumUpWidget = ({
         });
         const card = instance;
         callbacks.current.onReady(
-          card?.submit ? { submit: () => card.submit?.() } : null,
+          card?.submit
+            ? {
+                submit: () => {
+                  // Bis SumUp mit "sent" antwortet, zählt ein Doppelklick einmal.
+                  if (Date.now() - lastSubmit < 1500) return;
+                  lastSubmit = Date.now();
+                  card.submit?.();
+                },
+              }
+            : null,
         );
       })
       .catch(() => {

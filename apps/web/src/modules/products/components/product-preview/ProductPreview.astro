@@ -115,7 +115,11 @@ const badgeText = cheapestPrice?.price_type === "sale" ? "Sale" : badge;
           <QuickAdd variantId={onlyVariant.id} title={title} />
         </div>
       ) : (
-        hasChoice && (
+        !cheapestPrice ? (
+          <p class="product-tile__meta">Gerade nicht verfügbar</p>
+        ) : !hasChoice ? (
+          <p class="product-tile__meta">Ausverkauft</p>
+        ) : (
           <div class="product-tile__action" aria-hidden="true">
             <span class="quick-add quick-add--choose">
               <span class="quick-add__label">Auswählen</span>

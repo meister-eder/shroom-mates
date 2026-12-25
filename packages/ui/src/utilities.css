@@ -197,11 +197,11 @@
   background: var(--color-white, #fff);
 }
 
-/* Aktiv wie im Shop-Filter: Orange gefüllt, Creme-Schrift */
+/* Aktiv wie im Shop-Filter: Ink-Fläche, Creme-Schrift (auf Orange nur 3,3:1) */
 .chip[aria-pressed="true"],
 .chip[aria-current] {
-  border-color: var(--color-accent, #ff4908);
-  background: var(--color-accent, #ff4908);
+  border-color: var(--color-ink, #1c1a33);
+  background: var(--color-ink, #1c1a33);
   color: var(--color-cream, #fffdf5);
 }
 
@@ -776,4 +776,8 @@ html[data-vt-arrive] .reveal-scale {
   .section {
     padding: var(--section-gap, 56px) var(--gutter, 16px);
   }
+}
+
+.nowrap {
+  white-space: nowrap;
 }

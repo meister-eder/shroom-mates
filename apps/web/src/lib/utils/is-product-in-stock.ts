@@ -3,17 +3,9 @@ export const isProductInStock = (productVariant: {
   allow_backorder: boolean | null;
   inventory_quantity?: number | null;
 }) => {
-  if (!productVariant.manage_inventory) {
+  if (!productVariant.manage_inventory || productVariant.allow_backorder) {
     return true;
   }
-
-  if (productVariant.allow_backorder) {
-    return true;
-  }
-
-  if (productVariant.manage_inventory && productVariant.inventory_quantity) {
-    return true;
-  }
-
-  return false;
+  // Oversold variants have a negative quantity.
+  return (productVariant.inventory_quantity ?? 0) > 0;
 };

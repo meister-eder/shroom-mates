@@ -3,9 +3,9 @@ import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import Layout from "@layouts/Layout.astro";
 import Icon from "@shroom-mates/ui/Icon.astro";
+import { jsonLd } from "@shroom-mates/ui/json-ld";
 import PageHero from "@shroom-mates/ui/PageHero.astro";
 import tinkturenHero from "../../assets/images/fotos/tinkturen-reishi.jpg";
-import { jsonLd } from "../../utils/json-ld";
 
 interface Props {
   data: CollectionEntry<"tinkturen-page">["data"];
@@ -44,7 +44,7 @@ const processColors = [
   "var(--color-cream)",
   "var(--color-lavender)",
   "var(--color-pink)",
-  "var(--color-accent)",
+  "var(--color-olive-soft)",
 ];
 
 // Structured data for SEO
@@ -341,7 +341,7 @@ const productSchemas = tinctures.map((t) => ({
 
 	/* ── Prozess ────────────────────────────────────── */
 	.process__inner {
-		max-width: var(--container, 1280px);
+		max-width: calc(var(--container) - 2 * var(--gutter));
 		margin-inline: auto;
 	}
 

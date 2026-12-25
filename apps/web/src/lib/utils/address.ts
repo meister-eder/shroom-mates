@@ -21,6 +21,7 @@ type AddressLike = {
   address_2?: string | null;
   postal_code?: string | null;
   city?: string | null;
+  province?: string | null;
   country_code?: string | null;
 };
 
@@ -39,17 +40,23 @@ export function formatAddressLines(addr?: AddressLike | null): string[] {
   ].filter((line): line is string => !!line);
 }
 
+const ADDRESS_KEYS = [
+  "first_name",
+  "last_name",
+  "company",
+  "address_1",
+  "address_2",
+  "postal_code",
+  "city",
+  "province",
+  "country_code",
+] as const satisfies readonly (keyof AddressLike)[];
+
 export function isSameAddress(
   a?: AddressLike | null,
   b?: AddressLike | null,
 ): boolean {
   if (!a || !b) return false;
-  return (
-    a.first_name === b.first_name &&
-    a.last_name === b.last_name &&
-    a.address_1 === b.address_1 &&
-    a.postal_code === b.postal_code &&
-    a.city === b.city &&
-    a.country_code === b.country_code
-  );
+  // Unset fields come back as null, undefined or "".
+  return ADDRESS_KEYS.every((key) => (a[key] || "") === (b[key] || ""));
 }

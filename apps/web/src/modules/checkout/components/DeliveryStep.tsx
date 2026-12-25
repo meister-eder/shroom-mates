@@ -5,6 +5,7 @@ import type {
   StoreCart,
   StoreCartShippingOptionWithServiceZone,
 } from "@medusajs/types";
+import { SHIPPING } from "@shroom-mates/ui/shop-facts";
 import { useEffect, useState } from "react";
 import { ERROR_CLASS } from "./AddressFields";
 import { CheckoutStep } from "./CheckoutStep";
@@ -16,6 +17,13 @@ interface DeliveryStepProps {
   onContinue: () => void;
   onEdit?: () => void;
 }
+
+/** Shipping options are named in Medusa; the times live in shop-facts. */
+const deliveryTime = (name: string): string | undefined => {
+  if (/express/i.test(name)) return SHIPPING.express.time;
+  if (/standard/i.test(name)) return SHIPPING.standard.time;
+  return undefined;
+};
 
 export const DeliveryStep = ({
   cart,
@@ -30,6 +38,8 @@ export const DeliveryStep = ({
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   const currencyCode = cart.currency_code || "EUR";
   const formatPrice = (amount: number) =>
@@ -42,6 +52,7 @@ export const DeliveryStep = ({
     const fetchOptions = async () => {
       setIsLoading(true);
       setError("");
+      setLoadFailed(false);
       try {
         const { shipping_options } = await storeApi.fulfillment.listCartOptions(
           { cart_id: cart.id },
@@ -55,16 +66,15 @@ export const DeliveryStep = ({
         }
       } catch (err) {
         console.error("Failed to load shipping options:", err);
-        setError(
-          "Versandoptionen konnten nicht geladen werden. Bitte versuche es erneut.",
-        );
+        setError("Versandoptionen konnten nicht geladen werden.");
+        setLoadFailed(true);
       } finally {
         setIsLoading(false);
       }
     };
 
     fetchOptions();
-  }, [mode, cart.id]);
+  }, [mode, cart.id, attempt]);
 
   const handleOptionChange = async (optionId: string) => {
     if (isSaving) return;
@@ -85,6 +95,8 @@ export const DeliveryStep = ({
       setIsSaving(false);
     }
   };
+
+  const canContinue = !!selectedOptionId && !isSaving;
 
   if (mode === "inactive") {
     return <CheckoutStep number={2} title="Lieferung" state="inactive" />;
@@ -118,7 +130,8 @@ export const DeliveryStep = ({
       )}
 
       {!isLoading && shippingOptions.length > 0 && (
-        <div className="checkout-options checkout-options--tight">
+        <fieldset className="checkout-options checkout-options--tight">
+          <legend className="sr-only">Versandart</legend>
           {shippingOptions.map((option) => (
             <OptionCard
               key={option.id}
@@ -132,10 +145,18 @@ export const DeliveryStep = ({
                 </span>
               }
             >
-              {option.name}
+              <span>
+                {option.name}
+                {deliveryTime(option.name) && (
+                  <span className="field-note">
+                    {" · "}
+                    {deliveryTime(option.name)}
+                  </span>
+                )}
+              </span>
             </OptionCard>
           ))}
-        </div>
+        </fieldset>
       )}
 
       {error && (
@@ -144,10 +165,20 @@ export const DeliveryStep = ({
         </p>
       )}
 
+      {loadFailed && (
+        <button
+          type="button"
+          onClick={() => setAttempt((a) => a + 1)}
+          className="btn btn--secondary btn--block"
+        >
+          Erneut versuchen
+        </button>
+      )}
+
       <button
         type="button"
-        disabled={!selectedOptionId || isSaving}
-        onClick={onContinue}
+        aria-disabled={!canContinue}
+        onClick={() => canContinue && onContinue()}
         className="btn btn--primary btn--block"
       >
         {isSaving ? "Wird gespeichert..." : "Weiter zur Zahlung"}

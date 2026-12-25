@@ -7,6 +7,10 @@ const ERROR_MESSAGE =
 if (form && result) {
   // Themen-Chips: echte <button aria-pressed>, genau ein Thema (oder keins).
   // Der Wert landet im versteckten Feld „topic“ und geht mit ab.
+  const submit = form.querySelector<HTMLButtonElement>('[type="submit"]');
+  let isSending = false;
+  let hideTimer = 0;
+
   const topicInput = form.querySelector<HTMLInputElement>(
     'input[name="topic"]',
   );
@@ -30,6 +34,11 @@ if (form && result) {
 
   form.addEventListener("submit", async (e: SubmitEvent) => {
     e.preventDefault();
+    if (isSending) return;
+    isSending = true;
+    // aria-disabled instead of disabled: the button keeps the focus.
+    submit?.setAttribute("aria-disabled", "true");
+    clearTimeout(hideTimer);
 
     const data = Object.fromEntries(new FormData(form));
     // Leeres Thema nicht mitschicken
@@ -54,12 +63,15 @@ if (form && result) {
       ok = false;
     }
 
+    isSending = false;
+    submit?.removeAttribute("aria-disabled");
+
     if (ok) {
       // Only clear the form once the message was actually sent.
       result.textContent = "Danke! Deine Nachricht ist bei uns angekommen.";
       form.reset();
       selectTopic(null);
-      setTimeout(() => {
+      hideTimer = window.setTimeout(() => {
         result.style.display = "none";
       }, 5000);
     } else {

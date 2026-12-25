@@ -186,17 +186,11 @@ test.describe("Checkout — Additional Robustness", () => {
     await page.close();
   });
 
-  test("navigate to non-existent page returns 404 or redirects", async ({
-    page,
-  }) => {
-    const resp = await page.goto("http://localhost:8000/shop/nonexistent-page");
-    // Should either 404 or redirect
-    expect(
-      resp?.status() === 404 ||
-        resp?.status() === 301 ||
-        resp?.status() === 302 ||
-        resp?.status() === 200, // Astro might render a 404 page with 200
-    ).toBeTruthy();
+  test("non-existent page returns 404", async ({ page }) => {
+    const resp = await page.goto(
+      "http://localhost:8000/shop/nonexistent-page/",
+    );
+    expect(resp?.status()).toBe(404);
   });
 
   test("checkout loads without console errors", async ({ page, checkout }) => {

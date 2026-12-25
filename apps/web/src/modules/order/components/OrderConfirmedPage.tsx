@@ -119,8 +119,10 @@ export const OrderConfirmedPage = ({ order }: OrderConfirmedPageProps) => {
           <OrderTotals
             variant="receipt"
             currencyCode={currencyCode}
-            itemTotal={order.item_total ?? order.subtotal}
-            shippingTotal={order.shipping_total}
+            itemTotal={order.original_item_total ?? order.item_total}
+            shippingTotal={
+              order.original_shipping_total ?? order.shipping_total
+            }
             shippingLabel={
               shippingMethod ? `Versand ${shippingMethod.name}` : "Versand"
             }

@@ -11,7 +11,7 @@ import LandingPage from "../../components/pages/LandingPage.astro";
 import MushroomsPage from "../../components/pages/MushroomsPage.astro";
 import TinkturenPage from "../../components/pages/TinkturenPage.astro";
 import * as schemas from "../../lib/content-schemas";
-import { pageStyles, prepareData } from "../../lib/preview";
+import { finishHtml, pageStyles, prepareData } from "../../lib/preview";
 
 // CMS-Vorschau: rendert die echte Seitenkomponente mit den Daten aus dem
 // Editor (siehe public/admin/preview.js).
@@ -70,6 +70,27 @@ type Schema = {
 
 type PageKey = keyof typeof pages;
 
+/** Body as text, or null as soon as it exceeds the limit (with or without Content-Length). */
+async function readBody(request: Request): Promise<string | null> {
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_BYTES)
+    return null;
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    size += value.byteLength;
+    if (size > MAX_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
 const json = (status: number, error: string) =>
   new Response(JSON.stringify({ error }), {
     status,
@@ -84,11 +105,8 @@ export const POST: APIRoute = async ({ request, url }) => {
     return json(400, "Ungültige Anfrage.");
   }
 
-  const declared = Number(request.headers.get("content-length") ?? 0);
-  const raw = declared > MAX_BYTES ? "" : await request.text();
-  if (declared > MAX_BYTES || raw.length > MAX_BYTES) {
-    return json(400, "Anfrage zu groß.");
-  }
+  const raw = await readBody(request);
+  if (raw === null) return json(413, "Anfrage zu groß.");
 
   let body: { file?: unknown; data?: unknown };
   try {
@@ -143,7 +161,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     name: "@astrojs/react",
     entrypoint: "@astrojs/react/client.js",
   });
-  let html = await container.renderToString(def.Page, {
+  const html = await container.renderToString(def.Page, {
     props,
     request: new Request(new URL(def.path, url.origin)),
   });
@@ -153,23 +171,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     : `http://127.0.0.1:${process.env.PORT ?? 4321}`;
   const styles = await pageStyles(def.path, styleOrigin);
 
-  // Platzhalterbilder (data-URL) nicht durch /_image schicken
-  html = html.replace(/<img\b[^>]*href=data%3A[^>]*>/gi, (tag) =>
-    tag
-      .replace(/\ssrcset="[^"]*"/i, "")
-      .replace(
-        /\ssrc="\/_image\/\?href=(data%3A[^&"]*)[^"]*"/i,
-        (_, d) => ` src="${decodeURIComponent(d)}"`,
-      ),
-  );
-
-  html = html
-    .replace(/<script\b[\s\S]*?<\/script>/gi, "")
-    .replace(/<base\b[^>]*>/gi, "")
-    .replace(/<head([^>]*)>/i, `<head$1><base href="/">`)
-    .replace(/<\/head>/i, `${styles}</head>`);
-
-  return new Response(html, {
+  return new Response(finishHtml(html, styles), {
     headers: { ...headers, "Content-Type": "text/html; charset=utf-8" },
   });
 };

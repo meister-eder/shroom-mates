@@ -37,8 +37,8 @@ export const OrderSummary = ({ cart }: OrderSummaryProps) => {
 
       <OrderTotals
         currencyCode={currencyCode}
-        itemTotal={cart.item_total}
-        shippingTotal={cart.shipping_total}
+        itemTotal={cart.original_item_total ?? cart.item_total}
+        shippingTotal={cart.original_shipping_total ?? cart.shipping_total}
         shippingPending={!cart.shipping_methods?.length}
         taxTotal={cart.tax_total}
         discountTotal={cart.discount_total}

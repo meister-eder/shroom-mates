@@ -5,13 +5,15 @@ import { SummaryLine } from "./SummaryLine";
 
 interface OrderReviewProps {
   cart: StoreCart;
+  /** A payment is running: the address must not change any more. */
+  locked?: boolean;
 }
 
 /**
  * Overview directly above the order button (§ 312j Abs. 2 BGB): products,
  * shipping, total incl. VAT and the delivery address, each changeable.
  */
-export const OrderReview = ({ cart }: OrderReviewProps) => {
+export const OrderReview = ({ cart, locked }: OrderReviewProps) => {
   const currencyCode = cart.currency_code || "EUR";
   const shipping = cart.shipping_methods?.[0];
 
@@ -34,8 +36,8 @@ export const OrderReview = ({ cart }: OrderReviewProps) => {
       ))}
       <OrderTotals
         currencyCode={currencyCode}
-        itemTotal={cart.item_total}
-        shippingTotal={cart.shipping_total}
+        itemTotal={cart.original_item_total ?? cart.item_total}
+        shippingTotal={cart.original_shipping_total ?? cart.shipping_total}
         shippingLabel={
           shipping?.name ? `Versand (${shipping.name})` : "Versand"
         }
@@ -47,7 +49,7 @@ export const OrderReview = ({ cart }: OrderReviewProps) => {
         <span>
           Lieferung an: {formatAddressLines(cart.shipping_address).join(", ")}
         </span>
-        <a href="/shop/checkout/?step=address">Ändern</a>
+        {!locked && <a href="/shop/checkout/?step=address">Ändern</a>}
       </div>
     </section>
   );

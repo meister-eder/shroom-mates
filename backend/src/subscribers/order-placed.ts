@@ -1,10 +1,11 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework";
-import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils";
+import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 import {
   type OrderForEmail,
   orderPlacedEmail,
   shopNewOrderEmail,
 } from "../lib/emails";
+import { sendEmailsOnce } from "../lib/notify";
 
 export const ORDER_EMAIL_FIELDS = [
   "id",
@@ -28,7 +29,6 @@ export default async function orderPlacedHandler({
 }: SubscriberArgs<{ id: string }>) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER);
   const query = container.resolve(ContainerRegistrationKeys.QUERY);
-  const notifications = container.resolve(Modules.NOTIFICATION);
 
   const {
     data: [order],
@@ -71,7 +71,7 @@ export default async function orderPlacedHandler({
     },
   ];
 
-  await notifications.createNotifications(toSend);
+  await sendEmailsOnce(container, toSend);
 }
 
 export const config: SubscriberConfig = {
