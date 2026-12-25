@@ -69,6 +69,7 @@ Deploys are serialized (`concurrency: deploy-server`), so rapid CMS saves queue 
 | `DEPLOY_HOST` | repository | Server IP (SSH target) |
 | `DEPLOY_USER` | repository | SSH user, default `deploy` |
 | `DEPLOY_SSH_KEY` | repository | Private key of the deploy user |
+| `DEPLOY_KNOWN_HOSTS` | repository | Host key of the server (`ssh-keyscan <host>`, compare once with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the server). Without it the deploy trusts any host key |
 | `MEDUSA_PUBLISHABLE_KEY` | repository | Publishable key baked into the storefront build; must exist in the server database |
 | `SUMUP_API_KEY` | environment `netcup-test` | SumUp **sandbox** API key for the test server |
 | `SUMUP_MERCHANT_CODE` | environment `netcup-test` | SumUp **sandbox** merchant code |
@@ -80,10 +81,10 @@ Set environment secrets with e.g. `gh secret set SUMUP_API_KEY --env netcup-test
 
 ```dotenv
 POSTGRES_USER=medusa
-POSTGRES_PASSWORD=…        # openssl rand -base64 32
+POSTGRES_PASSWORD=…        # openssl rand -hex 32
 POSTGRES_DB=shroom-mates
-COOKIE_SECRET=…            # openssl rand -base64 32
-JWT_SECRET=…               # openssl rand -base64 32
+COOKIE_SECRET=…            # openssl rand -hex 32
+JWT_SECRET=…               # openssl rand -hex 32
 SUMUP_API_KEY=…            # managed by the workflow (see above)
 SUMUP_MERCHANT_CODE=…      # managed by the workflow (see above)
 # Optional: extra storefront hosts allowed as SumUp redirect targets (host[:port], comma-separated)
@@ -170,9 +171,44 @@ C="docker compose"
 $C ps                       # status
 $C logs -f medusa           # logs (or web, caddy)
 $C restart medusa           # restart one service
-./scripts/backup-postgres.sh
+sudo ./scripts/backup-postgres.sh   # databases + uploads to /var/backups/shroom-mates
 docker image prune -f && docker builder prune -f   # free disk space
 ```
+
+### Backups
+
+Cron (as root, once per server):
+
+```
+0 3 * * * /opt/shroom-mates/scripts/backup-postgres.sh >> /var/log/shroom-backup.log 2>&1
+```
+
+Never back up into `/opt/shroom-mates`: the deploy syncs that folder with `rsync --delete`.
+The files are on the same disk as the database, so copy them somewhere else too (e.g. `rsync`
+from another machine). Restore into an empty database and check it once before go-live:
+
+```bash
+gunzip -c /var/backups/shroom-mates/pg_dump_shroom-mates_<date>.sql.gz \
+  | docker exec -i shroom-mates-postgres-1 psql -U medusa -d <empty-test-db>
+```
+
+### Order exports
+
+`/static/private-*` is blocked in the Caddyfile, because Medusa serves admin exports there
+without a login. The download link in the admin therefore ends in a 404. Copy the file instead
+and delete it afterwards:
+
+```bash
+docker exec shroom-mates-medusa-1 sh -c 'ls /app/static/private-*'
+docker cp shroom-mates-medusa-1:/app/static/<file> .
+docker exec shroom-mates-medusa-1 rm /app/static/<file>
+```
+
+### Payments without an order
+
+`backend/src/jobs/reconcile-payments.ts` runs every 10 minutes. It completes orders whose SumUp
+payment never reached Medusa and mails the shop (and the customer, when the money was refunded)
+about payments that have no order.
 
 ## Analytics (Umami, cookieless)
 

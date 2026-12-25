@@ -11,9 +11,18 @@
 # Pinned so the volume names below stay stable whatever the checkout folder is.
 name: shroom-mates
 
+# Docker keeps container logs forever by default; they contain client IPs.
+x-logging: &logging
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
 services:
   # ── Reverse Proxy ──────────────────────────────────────────────
   caddy:
+    <<: *logging
     image: caddy:2-alpine
     restart: unless-stopped
     environment:
@@ -43,6 +52,7 @@ services:
 
   # ── Database ───────────────────────────────────────────────────
   postgres:
+    <<: *logging
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
@@ -64,6 +74,7 @@ services:
 
   # ── Cache / Sessions ───────────────────────────────────────────
   redis:
+    <<: *logging
     image: redis:7-alpine
     restart: unless-stopped
     # noeviction: Medusa keeps workflow and event state in Redis; evicting it loses data
@@ -78,6 +89,7 @@ services:
 
   # ── Medusa Backend ─────────────────────────────────────────────
   medusa:
+    <<: *logging
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -86,6 +98,8 @@ services:
       NODE_ENV: production
       # "true" allows "Manuelle Zahlung (Test)" (orders without payment); never in production
       ALLOW_MANUAL_PAYMENT: ${ALLOW_MANUAL_PAYMENT:-false}
+      # The default "http" level logs every request with IP and order IDs
+      LOG_LEVEL: info
       DATABASE_URL: postgres://${POSTGRES_USER:-medusa}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-shroom-mates}?sslmode=disable
       REDIS_URL: redis://redis:6379
       MEDUSA_BACKEND_URL: https://api.${DOMAIN}
@@ -123,6 +137,7 @@ services:
 
   # ── Web (Astro: prerendered site + SSR shop) ───────────────────
   web:
+    <<: *logging
     build:
       context: .
       dockerfile: apps/web/Dockerfile
@@ -172,6 +187,7 @@ services:
         condition: service_healthy
 
   umami:
+    <<: *logging
     image: ghcr.io/umami-software/umami:3.4.0
     restart: unless-stopped
     init: true

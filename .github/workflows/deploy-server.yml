@@ -24,6 +24,9 @@ on:
         default: shop
         type: string
 
+permissions:
+  contents: read
+
 concurrency:
   group: deploy-server
   cancel-in-progress: false
@@ -62,6 +65,9 @@ jobs:
       - name: Install workspace dependencies
         run: bun install --frozen-lockfile
 
+      - name: Lint
+        run: bun run --filter '*' lint
+
       - name: Build web
         run: bun run --filter @shroom-mates/web build
         env:
@@ -72,6 +78,10 @@ jobs:
       - name: Install backend dependencies
         working-directory: backend
         run: npm ci --cache /tmp/npm-cache-sm
+
+      - name: Backend unit tests
+        working-directory: backend
+        run: npm run test:unit
 
       - name: Build backend
         working-directory: backend
@@ -87,13 +97,22 @@ jobs:
         with:
           ref: ${{ github.event.inputs.branch || github.sha }}
 
+      # Secrets are sent over this connection, so the host key should be pinned:
+      # DEPLOY_KNOWN_HOSTS = output of `ssh-keyscan <host>`, checked once by hand.
       - name: Setup SSH
+        env:
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq rsync
           mkdir -p ~/.ssh
           echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+          if [ -n "$DEPLOY_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$DEPLOY_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+          else
+            echo "::warning::DEPLOY_KNOWN_HOSTS is not set, trusting whatever host key the server presents."
+            ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+          fi
 
       - name: Sync project to server
         run: |
@@ -102,6 +121,7 @@ jobs:
             --exclude='node_modules' \
             --exclude='.turbo' \
             --exclude='.env' \
+            --exclude='/backups' \
             -e "ssh -i ~/.ssh/deploy_key" \
             ./ "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/"
 

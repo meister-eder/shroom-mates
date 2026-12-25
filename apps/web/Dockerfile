@@ -22,7 +22,7 @@ COPY apps/web ./apps/web
 COPY turbo.json ./
 
 # Install and build
-RUN bun install --backend=copyfile
+RUN bun install --frozen-lockfile --backend=copyfile
 WORKDIR /app/apps/web
 RUN bun run build
 
@@ -43,7 +43,6 @@ RUN addgroup --system web && adduser --system --ingroup web web
 
 # Copy built output
 COPY --from=builder /app/apps/web/dist ./dist
-# SvgHeading reads SVGs from ./public at render time
 COPY --from=builder /app/apps/web/public ./public
 
 # Install deps in workspace mode so @shroom-mates/ui resolves
@@ -51,7 +50,7 @@ COPY --from=builder /app/package.json ./
 COPY --from=builder /app/apps/web/package.json ./apps/web/
 COPY --from=builder /app/packages/ui/package.json ./packages/ui/
 COPY --from=builder /app/bun.lock ./
-RUN bun install --backend=copyfile
+RUN bun install --frozen-lockfile --backend=copyfile
 
 # Merge web deps into root so runtime finds them
 RUN for dir in /app/apps/web/node_modules/*; do \
