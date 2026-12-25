@@ -27,31 +27,30 @@ const { variantId, title } = Astro.props;
 
 <script>
   import { flyToCart } from "@lib/fly-to-cart";
-  import { addToCart } from "@lib/stores/cart";
+  import { addToCart, cartErrorText } from "@lib/stores/cart";
   import { showAddedToast, showErrorToast } from "@lib/stores/toast";
 
   document.addEventListener("click", async (ev) => {
     const button = (ev.target as Element).closest<HTMLButtonElement>(
       "[data-quick-add]",
     );
-    if (!button || button.disabled) return;
-    button.disabled = true;
-    button.setAttribute("aria-busy", "true");
+    if (!button || button.ariaDisabled === "true") return;
+    // aria-disabled instead of disabled: the button keeps the focus.
+    button.ariaDisabled = "true";
+    button.ariaBusy = "true";
     const label = button.querySelector<HTMLElement>(".quick-add__label");
     const idleLabel = label?.textContent ?? "";
     if (label) label.textContent = "Wird hinzugefügt…";
     try {
-      await addToCart(button.dataset.quickAdd as string, 1, {
-        openSidebar: false,
-      });
+      await addToCart(button.dataset.quickAdd as string, 1);
       flyToCart(button);
       showAddedToast(button.dataset.title ?? "");
-    } catch {
-      showErrorToast("Lade die Seite neu und versuch es nochmal.");
+    } catch (error) {
+      showErrorToast(cartErrorText(error));
     } finally {
       if (label) label.textContent = idleLabel;
-      button.removeAttribute("aria-busy");
-      button.disabled = false;
+      button.ariaBusy = null;
+      button.ariaDisabled = null;
     }
   });
 </script>

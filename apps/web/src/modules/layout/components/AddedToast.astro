@@ -56,6 +56,9 @@
       });
       el.append(action);
     }
+    if (toast.kind === "error") el.setAttribute("role", "alert");
+    // Everything outside an open modal dialog is inert and covered by it.
+    (document.querySelector("dialog[open]") ?? document.body).append(region);
     region.append(el);
     timer = window.setTimeout(hideToast, 3200);
   });

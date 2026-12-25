@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { mockWebServers } from "../servers";
+import { mockWebServers, outageWebServer } from "../servers";
 
 /**
  * Smoke-Test Pilzkorb gegen den Medusa-Mock (`scripts/verify.sh smoke`).
@@ -18,6 +18,8 @@ export default defineConfig({
     reducedMotion: "reduce",
     ...devices["Desktop Chrome"],
     viewport: { width: 1280, height: 800 },
+    // Eigenes Chromium, wenn der Download gesperrt ist (z. B. in der Cloud)
+    launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined },
   },
-  webServer: mockWebServers,
+  webServer: [...mockWebServers, outageWebServer],
 });

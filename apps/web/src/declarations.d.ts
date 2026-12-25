@@ -1,8 +1,3 @@
-declare module "*.mov" {
-  const src: string;
-  export default src;
-}
-
 // Vite's import.meta.glob type definitions
 interface ImportMeta {
   glob<T = Record<string, unknown>>(

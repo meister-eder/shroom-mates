@@ -1,9 +1,17 @@
 import { track } from "@lib/analytics";
-import { $cart, $isCartLoading } from "@lib/stores/cart";
+import {
+  COMPLETE_URL,
+  getCheckoutCartId,
+  isMarkedPaid,
+} from "@lib/checkout/checkout-cart";
+import { livePaymentSession } from "@lib/checkout/payment-session";
+import { $cart, $cartLoadFailed, $isCartLoading } from "@lib/stores/cart-state";
+import { CartLoadError } from "@modules/cart/components/CartLoadError";
 import { MatesEyes } from "@modules/common/components/MatesEyes";
 import { useStore } from "@nanostores/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { RegionCountry } from "./AddressFields";
+import { focusStep } from "./CheckoutStep";
 import { DeliveryStep } from "./DeliveryStep";
 import { OrderSummary } from "./OrderSummary";
 import { PaymentStep } from "./PaymentStep";
@@ -51,6 +59,8 @@ export const CheckoutPage = ({
 }: CheckoutPageProps) => {
   const cart = useStore($cart);
   const isCartLoading = useStore($isCartLoading);
+  const loadFailed = useStore($cartLoadFailed);
+  const [isPaying, setIsPaying] = useState(false);
   const [, setSearch] = useState(() =>
     typeof window !== "undefined" ? window.location.search : "",
   );
@@ -82,7 +92,27 @@ export const CheckoutPage = ({
 
   const step = cart ? validateStep(readStepFromUrl(), cart) : "address";
 
-  if (!cart && isCartLoading) {
+  // Keyboard users continue at the step they just opened, not at the top.
+  const shownStep = useRef<CheckoutStep | null>(null);
+  useEffect(() => {
+    if (!cart) return;
+    if (shownStep.current && shownStep.current !== step)
+      focusStep(VALID_STEPS.indexOf(step) + 1);
+    shownStep.current = step;
+  }, [step, cart]);
+
+  // Already paid, or completed by the webhook while this page was closed: the
+  // completion page finds the order. Paying is not offered again.
+  const mustComplete = cart
+    ? isMarkedPaid(cart.id)
+    : !isCartLoading && !loadFailed && !!getCheckoutCartId();
+  useEffect(() => {
+    if (mustComplete) window.location.replace(COMPLETE_URL);
+  }, [mustComplete]);
+
+  if (!cart && loadFailed && !isCartLoading) return <CartLoadError />;
+
+  if ((!cart && isCartLoading) || mustComplete) {
     return (
       <div className="shop-page shop-page--loading">Pilzkorb wird geladen…</div>
     );
@@ -109,9 +139,7 @@ export const CheckoutPage = ({
 
   // 04 "Prüfen" is shown inside the payment step once a payment session exists
   // (same condition under which the review panel is active there).
-  const isReviewing =
-    step === "payment" &&
-    Boolean(cart.payment_collection?.payment_sessions?.length);
+  const isReviewing = step === "payment" && Boolean(livePaymentSession(cart));
   const currentIdx = isReviewing ? RAIL.length - 1 : VALID_STEPS.indexOf(step);
 
   return (
@@ -120,7 +148,8 @@ export const CheckoutPage = ({
       <nav aria-label="Checkout-Schritte">
         <ol className="checkout-rail">
           {RAIL.map((label, i) => {
-            const isDone = i < currentIdx;
+            // Nothing is paid before the order button: "Zahlung" is never done.
+            const isDone = i < currentIdx && label !== "Zahlung";
             const isCurrent = i === currentIdx;
             return (
               <li
@@ -153,7 +182,7 @@ export const CheckoutPage = ({
             defaultCountry={defaultCountry}
             mode={step === "address" ? "edit" : "read"}
             onContinue={() => goToStep("delivery")}
-            onEdit={() => goToStep("address")}
+            onEdit={isPaying ? undefined : () => goToStep("address")}
           />
 
           <DeliveryStep
@@ -166,12 +195,13 @@ export const CheckoutPage = ({
                   : "read"
             }
             onContinue={() => goToStep("payment")}
-            onEdit={() => goToStep("delivery")}
+            onEdit={isPaying ? undefined : () => goToStep("delivery")}
           />
 
           <PaymentStep
             cart={cart}
             mode={step === "payment" ? "edit" : "inactive"}
+            onBusyChange={setIsPaying}
           />
         </div>
 

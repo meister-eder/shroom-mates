@@ -5,6 +5,19 @@ Quellen: Code-Durchsicht plus Dogfood-Test auf staging.shroom-mates.de.
 
 `[x]` = in diesem Stand erledigt, `[ ]` = offen. **B** = Launch-Blocker.
 
+## 0. Audit Dezember 2026
+
+Behoben auf `audit/shop-hardening` (Details in den Commits). Offen, braucht Menschen oder Serverzugriff:
+
+- [ ] **B** `medusa-payment-sumup` 0.2.2 auf npm veröffentlichen, dann im Backend statt des Git-Commits pinnen.
+- [ ] **B** SumUp-Testzahlung auf Staging inkl. 3-D Secure (Karte 4200 0000 0000 0042) und danach eine Erstattung im Admin.
+- [ ] **B** Backups: Cron laut `DEPLOYMENT.md` einrichten, Kopie außerhalb des Servers, eine Wiederherstellung testen.
+- [ ] `private-*`-Exporte im Upload-Volume suchen und löschen.
+- [ ] Secret `DEPLOY_KNOWN_HOSTS` anlegen.
+- [ ] CMS (`/admin/`) auf eigene Subdomain: der GitHub-Token liegt sonst im Browser-Speicher der Shop-Domain.
+- [ ] Vor dem Launch Testbestellungen und Testkunden aus der Datenbank entfernen (Go-live nutzt die Staging-Volumes).
+- [ ] Getrockneter Pilz-Mix hat keinen Preis; Kategorie `food` vs. `frische-pilze`: sollen frische Pilze online kaufbar sein?
+
 ## 1. Zahlung & Checkout
 
 - [x] **B** SumUp-Kartenformular blieb leer („Locale error“): CSP `connect-src` erlaubte `gateway.sumup.com` nicht, das Widget lädt seine Locale-JSON per fetch von dort. Im `Caddyfile` ergänzt (Site- und Checkout-Policy). → Nach Deploy erneut testen.

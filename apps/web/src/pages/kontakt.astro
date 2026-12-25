@@ -48,6 +48,8 @@ const topics = [
             value="d69f2b91-fe55-4258-97a9-6bb53285b5e2"
           />
           <input type="hidden" name="topic" value="" />
+          {/* Honeypot of Web3Forms: submissions with this box ticked are dropped */}
+          <input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off" />
 
           <fieldset class="contact-topics">
             <legend class="field__label">Worum geht's?</legend>

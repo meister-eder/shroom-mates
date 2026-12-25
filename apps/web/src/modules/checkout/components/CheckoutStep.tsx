@@ -10,6 +10,12 @@ interface CheckoutStepProps {
   children?: ReactNode;
 }
 
+const headingId = (step: number) => `checkout-step-${step}`;
+
+/** Moves keyboard and screen reader focus to a step's heading. */
+export const focusStep = (step: number) =>
+  document.getElementById(headingId(step))?.focus();
+
 /** ComicPanel shell shared by the checkout steps (address, delivery, payment, review). */
 export const CheckoutStep = ({
   number,
@@ -20,7 +26,7 @@ export const CheckoutStep = ({
 }: CheckoutStepProps) => (
   <section className={`cstep cstep--${state}`}>
     <div className="cstep-head">
-      <h2 className="cstep-title">
+      <h2 id={headingId(number)} className="cstep-title" tabIndex={-1}>
         <span className="cstep-num" aria-hidden="true">
           {String(number).padStart(2, "0")}
         </span>

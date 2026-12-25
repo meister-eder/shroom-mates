@@ -1,117 +1,143 @@
-import { goToOrderConfirmation } from "@lib/checkout/order-handoff";
-import { getCheckoutCartId, placeOrder } from "@lib/stores/cart";
+import {
+  clearPaidMark,
+  forgetCheckoutCart,
+  getCheckoutCartId,
+  isMarkedPaid,
+} from "@lib/checkout/checkout-cart";
+import {
+  type CompleteOrderResult,
+  completeOrder,
+} from "@lib/checkout/complete-order";
 import { MatesEyes } from "@modules/common/components/MatesEyes";
 import { type ReactNode, useEffect, useState } from "react";
 
 type State =
-  | { kind: "completing" }
-  | { kind: "pending" }
-  | { kind: "no_cart" }
-  | { kind: "error"; message: string };
+  | "completing"
+  | "not_found"
+  /** SumUp confirms that nothing was paid. */
+  | "declined"
+  /** Not paid yet: still being confirmed, or the customer turned back. */
+  | "open"
+  /** Paid or possibly paid, but no order yet. */
+  | "unclear";
+
+const toState = (
+  result: Exclude<CompleteOrderResult, { type: "order" }>,
+  markedPaid: boolean,
+): State => (result.type === "open" && markedPaid ? "unclear" : result.type);
 
 /**
- * Landing page after SumUp redirects back (3DS / alternative payment
- * methods). Completes the cart the payment was started for; Medusa returns the
- * existing order if the payment webhook already completed it.
+ * The one place where an order is completed: after success in the SumUp
+ * widget, after a SumUp redirect (3DS, alternative payment methods), and when
+ * the checkout is reloaded after the payment.
  */
 export const CheckoutCompletePage = () => {
-  const [state, setState] = useState<State>({ kind: "completing" });
+  const [state, setState] = useState<State>("completing");
   const [attempt, setAttempt] = useState(0);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: läuft bewusst nur bei den genannten Abhängigkeiten
+  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt löst die erneute Prüfung aus
   useEffect(() => {
     const cartId = getCheckoutCartId();
     if (!cartId) {
-      setState({ kind: "no_cart" });
+      setState("not_found");
       return;
     }
 
     let cancelled = false;
-    setState({ kind: "completing" });
+    setState("completing");
 
-    // The payment provider may confirm a few seconds after redirecting.
-    placeOrder(cartId, { pendingPaymentRetries: 4 })
-      .then((result) => {
-        if (cancelled) return;
-        if (result.type === "order") {
-          goToOrderConfirmation(result.order);
-        } else if (result.type === "pending") {
-          setState({ kind: "pending" });
-        } else {
-          setState({
-            kind: "error",
-            message:
-              result.message ||
-              "Zahlung fehlgeschlagen. Bitte versuche es erneut.",
-          });
-        }
-      })
-      .catch((err) => {
-        console.error("Failed to complete order after payment redirect:", err);
-        if (!cancelled) {
-          setState({
-            kind: "error",
-            message:
-              "Bestellung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
-          });
-        }
-      });
+    // SumUp may confirm a few seconds after redirecting.
+    completeOrder(cartId, { openRetries: 4 }).then((result) => {
+      if (cancelled) return;
+      if (result.type === "order") {
+        window.location.replace(`/shop/order/${result.order.id}/`);
+        return;
+      }
+      setState(toState(result, isMarkedPaid(cartId)));
+      if (result.type === "declined") clearPaidMark();
+      if (result.type === "not_found") forgetCheckoutCart();
+    });
 
     return () => {
       cancelled = true;
     };
   }, [attempt]);
 
-  if (state.kind === "completing") {
-    return (
-      <Shell title="Zahlung wird verarbeitet…">
-        <p className="shop-notice-sub">
-          Bitte warte einen Moment, deine Bestellung wird abgeschlossen.
-        </p>
-      </Shell>
-    );
-  }
-
-  if (state.kind === "pending") {
-    return (
-      <Shell title="Zahlung wird noch bestätigt">
-        <p className="shop-notice-text">
-          Das dauert länger als üblich. Du erhältst eine Bestätigungs-E-Mail,
-          sobald deine Bestellung eingegangen ist.
-        </p>
-        <button
-          type="button"
-          className="btn btn--primary"
-          onClick={() => setAttempt((a) => a + 1)}
-        >
-          Erneut prüfen
-        </button>
-      </Shell>
-    );
-  }
-
-  if (state.kind === "no_cart") {
-    return (
-      <Shell title="Keine offene Bestellung gefunden">
-        <p className="shop-notice-text">
-          Falls deine Zahlung erfolgreich war, erhältst du eine Bestätigung per
-          E-Mail.
-        </p>
-        <a href="/shop/" className="btn btn--primary">
-          Weiter einkaufen
-        </a>
-      </Shell>
-    );
-  }
-
-  return (
-    <Shell title="Zahlung konnte nicht verarbeitet werden">
-      <p className="shop-notice-text">{state.message}</p>
-      <a href="/shop/checkout/?step=payment" className="btn btn--primary">
-        Zurück zur Kasse
-      </a>
-    </Shell>
+  const checkAgain = (
+    <button
+      type="button"
+      className="btn btn--primary"
+      onClick={() => setAttempt((a) => a + 1)}
+    >
+      Erneut prüfen
+    </button>
   );
+
+  switch (state) {
+    case "completing":
+      return (
+        <Shell title="Zahlung wird verarbeitet…">
+          <p className="shop-notice-sub">
+            Bitte warte einen Moment, deine Bestellung wird abgeschlossen.
+          </p>
+        </Shell>
+      );
+
+    case "unclear":
+      return (
+        <Shell title="Bitte nicht noch einmal bezahlen">
+          <p className="shop-notice-text">
+            Deine Zahlung ist eingegangen oder wird gerade geprüft, die
+            Bestellung ist aber noch nicht abgeschlossen. Du bekommst eine
+            Bestätigung per E-Mail oder automatisch dein Geld zurück. Fragen?
+            Schreib uns an{" "}
+            <a href="mailto:hey@shroom-mates.de">hey@shroom-mates.de</a>.
+          </p>
+          {checkAgain}
+        </Shell>
+      );
+
+    case "open":
+      return (
+        <Shell title="Zahlung noch nicht bestätigt">
+          <p className="shop-notice-text">
+            Wenn du bezahlt hast, warte kurz und prüfe erneut. Bitte bezahle
+            nicht noch einmal. Wenn du die Zahlung abgebrochen hast, kannst du
+            zur Kasse zurückgehen.
+          </p>
+          {checkAgain}
+          <a href="/shop/checkout/?step=payment" className="shop-link">
+            Zurück zur Kasse
+          </a>
+        </Shell>
+      );
+
+    case "declined":
+      return (
+        <Shell title="Zahlung fehlgeschlagen">
+          <p className="shop-notice-text">
+            Die Zahlung wurde abgelehnt oder ist abgelaufen. Dein Pilzkorb ist
+            noch da.
+          </p>
+          <a href="/shop/checkout/?step=payment" className="btn btn--primary">
+            Zurück zur Kasse
+          </a>
+        </Shell>
+      );
+
+    case "not_found":
+      return (
+        <Shell title="Keine offene Bestellung gefunden">
+          <p className="shop-notice-text">
+            Falls deine Zahlung erfolgreich war, erhältst du eine Bestätigung
+            per E-Mail.
+          </p>
+          <a href="/shop/" className="btn btn--primary">
+            Weiter einkaufen
+          </a>
+        </Shell>
+      );
+  }
 };
 
 const Shell = ({ title, children }: { title: string; children: ReactNode }) => (

@@ -90,12 +90,13 @@ import { SHIPPING } from "@shroom-mates/ui/shop-facts";
 
 <script>
   import {
-    $cart,
-    $isCartSidebarOpen,
+    cartErrorText,
     closeCartSidebar,
-    removeFromCart,
+    MAX_QUANTITY,
     updateLineItemQuantity,
   } from "@lib/stores/cart";
+  import { $cart, $isCartSidebarOpen } from "@lib/stores/cart-state";
+  import { showErrorToast } from "@lib/stores/toast";
   import { createMatesEyes } from "@lib/mates-eyes";
   import { convertToLocale } from "@lib/utils/money";
   import { stickerColor, stickerColorVar } from "@lib/utils/product-color";
@@ -131,24 +132,32 @@ import { SHIPPING } from "@shroom-mates/ui/shop-facts";
       }
     };
 
-    const run = async (
+    const setQuantity = async (
       li: HTMLLIElement,
-      action: () => Promise<void>,
-      what: string,
+      lineItemId: string,
+      quantity: number,
     ) => {
+      if (li.ariaBusy === "true" || quantity > MAX_QUANTITY) return;
       setBusy(li, true);
       try {
-        await action();
+        await updateLineItemQuantity(lineItemId, quantity);
       } catch (error) {
-        console.error(`Failed to ${what}:`, error);
+        console.error("Failed to update cart:", error);
+        showErrorToast(cartErrorText(error));
       } finally {
         setBusy(li, false);
       }
     };
 
+    // aria-disabled instead of disabled: the clicked button keeps the focus.
     const setBusy = (li: HTMLLIElement, busy: boolean) => {
-      li.setAttribute("aria-busy", String(busy));
-      for (const b of li.querySelectorAll("button")) b.disabled = busy;
+      li.ariaBusy = String(busy);
+      for (const b of li.querySelectorAll("button"))
+        b.ariaDisabled = String(
+          busy ||
+            (b.matches("[data-inc]") &&
+              Number(li.dataset.quantity) >= MAX_QUANTITY),
+        );
     };
 
     const loadThumb = (img: HTMLImageElement) => {
@@ -205,6 +214,7 @@ import { SHIPPING } from "@shroom-mates/ui/shop-facts";
         `${title} aus dem Pilzkorb entfernen`,
       );
       li.dataset.quantity = String(quantity);
+      setBusy(li, li.ariaBusy === "true");
     };
 
     const create = (item: Line): HTMLLIElement => {
@@ -212,23 +222,13 @@ import { SHIPPING } from "@shroom-mates/ui/shop-facts";
         .firstElementChild as HTMLLIElement;
       li.setAttribute("aria-busy", "false");
       li.querySelector("[data-dec]")?.addEventListener("click", () =>
-        run(
-          li,
-          () =>
-            updateLineItemQuantity(item.id, Number(li.dataset.quantity) - 1),
-          "update quantity",
-        ),
+        setQuantity(li, item.id, Number(li.dataset.quantity) - 1),
       );
       li.querySelector("[data-inc]")?.addEventListener("click", () =>
-        run(
-          li,
-          () =>
-            updateLineItemQuantity(item.id, Number(li.dataset.quantity) + 1),
-          "update quantity",
-        ),
+        setQuantity(li, item.id, Number(li.dataset.quantity) + 1),
       );
       li.querySelector("[data-remove]")?.addEventListener("click", () =>
-        run(li, () => removeFromCart(item.id), "remove item"),
+        setQuantity(li, item.id, 0),
       );
       return li;
     };
@@ -263,7 +263,7 @@ import { SHIPPING } from "@shroom-mates/ui/shop-facts";
         }
       }
       subtotal.textContent = convertToLocale({
-        amount: cart?.item_total || 0,
+        amount: cart?.original_item_total ?? cart?.item_total ?? 0,
         currencyCode,
       });
     };

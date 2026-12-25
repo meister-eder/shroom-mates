@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { openWithCart } from "../fixtures/mock-cart";
+import { MOCK } from "../visual/routes";
 
 const SHOP = process.env.VISUAL_SHOP_URL ?? "http://localhost:8000";
 
@@ -46,9 +48,20 @@ test("Quick-Add im Sortiment zeigt Toast und erhöht den Zähler", async ({
   await page.goto(`${SHOP}/shop/`);
   const quick = page.locator("[data-quick-add]").first();
   await expect(quick).toBeEnabled();
+  // Anfrage festhalten, bis der Zwischenzustand geprüft ist
+  let release = () => {};
+  const checked = new Promise<void>((r) => {
+    release = r;
+  });
+  await page.route(/\/line-items\?/, async (route) => {
+    await checked;
+    await route.continue();
+  });
   await quick.click();
+  await expect(quick).toBeFocused();
   await expect(quick).toBeDisabled();
   await expect(quick).toContainText("Wird hinzugefügt");
+  release();
 
   const toast = page.locator(".toast-region .toast");
   await expect(toast).toBeVisible();
@@ -104,4 +117,79 @@ test("Pilzkorb-Seite: Entfernen blendet die Zeile sofort aus", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: "Hier wächst noch nichts." }),
   ).toBeVisible();
+});
+
+test("Pilzkorb bleibt bei einem Ausfall erhalten", async ({ page }) => {
+  const cartId = await openWithCart(page, `${SHOP}/shop/`);
+  await page.route("**/store/carts/**", (route) =>
+    route.fulfill({
+      status: 503,
+      json: { message: "down" },
+      headers: {
+        "access-control-allow-origin": SHOP,
+        "access-control-allow-credentials": "true",
+      },
+    }),
+  );
+  await page.goto(`${SHOP}/shop/cart/`);
+  await expect(
+    page.getByRole("heading", { name: "Pilzkorb gerade nicht erreichbar" }),
+  ).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("cart_id"))).toBe(
+    cartId,
+  );
+
+  await page.unroute("**/store/carts/**");
+  await page.getByRole("button", { name: "Erneut versuchen" }).click();
+  await expect(page.locator(".cartpage-item")).toHaveCount(1);
+});
+
+test("Pilzkorb-Seite: schnelle Klicks ergeben die richtige Menge", async ({
+  page,
+}) => {
+  const cartId = await openWithCart(page, `${SHOP}/shop/cart/`);
+  // Die erste Antwort kommt zuletzt, wenn die Anfragen parallel liefen.
+  let requests = 0;
+  await page.route("**/line-items/*", async (route) => {
+    await new Promise((r) => setTimeout(r, requests++ === 0 ? 800 : 50));
+    await route.continue();
+  });
+  const more = page.getByRole("button", { name: "Menge erhöhen" });
+  await more.click();
+  await more.click();
+  await more.click();
+  const amount = page.locator(".cartpage-item .qty-stepper > span");
+  await expect(amount).toContainText("4");
+  await expect(page.locator(".cartpage-item")).toHaveAttribute(
+    "aria-busy",
+    "false",
+  );
+  await expect(amount).toContainText("4");
+  const { cart } = await (
+    await page.request.get(`${MOCK}/store/carts/${cartId}`)
+  ).json();
+  expect(cart.items[0].quantity).toBe(4);
+});
+
+test("Drawer: Fehler erscheint als Hinweis, der Fokus bleibt", async ({
+  page,
+}) => {
+  await openWithCart(page, `${SHOP}/shop/`);
+  await page.getByRole("button", { name: /^Pilzkorb, 1 Artikel/ }).click();
+  await page.route("**/line-items/*", (route) =>
+    route.fulfill({
+      status: 400,
+      json: { message: "Some variant does not have the required inventory" },
+      headers: {
+        "access-control-allow-origin": SHOP,
+        "access-control-allow-credentials": "true",
+      },
+    }),
+  );
+  const more = page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Menge erhöhen" });
+  await more.click();
+  await expect(page.locator(".toast")).toContainText("nicht mehr genug da");
+  await expect(more).toBeFocused();
 });

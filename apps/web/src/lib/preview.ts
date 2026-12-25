@@ -94,3 +94,43 @@ export async function pageStyles(path: string, origin: string) {
     return "";
   }
 }
+
+/** Entfernt alle Skripte; ein Skript ohne Ende schneidet den Rest ab. */
+function stripScripts(html: string): string {
+  const open = /<script\b/gi;
+  const close = /<\/script>/gi;
+  let out = "";
+  let from = 0;
+  for (;;) {
+    open.lastIndex = from;
+    const start = open.exec(html);
+    if (!start) return out + html.slice(from);
+    out += html.slice(from, start.index);
+    close.lastIndex = start.index;
+    if (!close.exec(html)) return out;
+    from = close.lastIndex;
+  }
+}
+
+/** Platzhalterbilder (data-URL) nicht durch /_image schicken. */
+function inlinePlaceholder(img: string): string {
+  if (!img.includes("href=data%3A")) return img;
+  return img
+    .replace(/\ssrcset="[^"]*"/i, "")
+    .replace(/\ssrc="([^"]*)"/i, (attribute, src: string) => {
+      const href = new URLSearchParams(src.split("?")[1]).get("href");
+      return href ? ` src="${href.replaceAll('"', "%22")}"` : attribute;
+    });
+}
+
+/**
+ * Gerendertes HTML für das Vorschau-Iframe. Der Inhalt kommt ungeprüft aus
+ * der Anfrage, deshalb nur Muster mit linearer Laufzeit (`[^<>]` statt `[^>]`).
+ */
+export function finishHtml(html: string, styles: string): string {
+  return stripScripts(html)
+    .replace(/<img\b[^<>]*>/gi, inlinePlaceholder)
+    .replace(/<base\b[^<>]*>/gi, "")
+    .replace(/<head([^<>]*)>/i, `<head$1><base href="/">`)
+    .replace(/<\/head>/i, () => `${styles}</head>`);
+}

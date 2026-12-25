@@ -34,7 +34,7 @@ const CATEGORIES = {
   tinkturen: { id: "pcat_tinkturen", handle: "tinkturen", name: "Tinkturen" },
 };
 
-const img = (name) => `${PUBLIC_URL}/img/${name}.jpg`;
+const img = (name) => `${PUBLIC_URL}/static/${name}.jpg`;
 
 /** Build a product. variants: [[title, price, stock?]]; with >1 variant the option is "Größe", else Medusa's "Default option". */
 function makeProduct({
@@ -783,8 +783,9 @@ http
       return res.end();
     }
 
-    if (url.pathname.startsWith("/img/")) {
-      const file = DIR + url.pathname.slice(5).replace(/[^\w.-]/g, "");
+    if (url.pathname.startsWith("/static/")) {
+      const file =
+        DIR + url.pathname.slice("/static/".length).replace(/[^\w.-]/g, "");
       if (!fs.existsSync(file)) {
         res.statusCode = 404;
         return res.end();

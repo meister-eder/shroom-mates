@@ -9,7 +9,8 @@ import { WEB } from "../visual/routes";
  */
 const URL = `${WEB}/vorschau/render/`;
 const JSON_HEADERS = { "Content-Type": "application/json", "X-Preview": "1" };
-const payload = (data: unknown) => JSON.stringify({ file: "growkits-page", data });
+const payload = (data: unknown) =>
+  JSON.stringify({ file: "growkits-page", data });
 
 test.describe("CMS-Vorschau", () => {
   test("rendert die Seite mit geänderter Überschrift", async ({ request }) => {
@@ -45,12 +46,60 @@ test.describe("CMS-Vorschau", () => {
     expect((await res.json()).error).toContain("heroHeadline");
   });
 
-  test("neues, noch nicht gespeichertes Bild: Platzhalter", async ({ request }) => {
+  test("neues, noch nicht gespeichertes Bild: Platzhalter", async ({
+    request,
+  }) => {
     const res = await request.post(URL, {
       headers: JSON_HEADERS,
-      data: payload({ ...growkitsPage, heroImage: "blob:http://localhost/neu" }),
+      data: payload({
+        ...growkitsPage,
+        heroImage: "blob:http://localhost/neu",
+      }),
     });
     expect(res.status()).toBe(200);
     expect(await res.text()).toContain("data:image/svg+xml");
+  });
+
+  test("bösartiger Inhalt blockiert den Server nicht", async ({ request }) => {
+    for (const tag of ["<img ", "<script ", "<base "]) {
+      const guide = {
+        ...growkitsPage.guide,
+        intro: [tag.repeat(Math.floor(200_000 / tag.length))],
+      };
+      const start = Date.now();
+      const res = await request.post(URL, {
+        headers: JSON_HEADERS,
+        data: payload({ ...growkitsPage, guide }),
+      });
+      expect(res.status()).toBe(200);
+      expect(Date.now() - start, tag).toBeLessThan(2000);
+    }
+  });
+
+  test("zu große Anfrage: abgelehnt, auch ohne Content-Length", async ({
+    request,
+  }) => {
+    const big = payload({ ...growkitsPage, title: "x".repeat(300 * 1024) });
+    const res = await request.post(URL, { headers: JSON_HEADERS, data: big });
+    expect(res.status()).toBe(413);
+
+    // Ein Stream als Body wird ohne Content-Length (chunked) gesendet.
+    const chunk = new TextEncoder().encode("x".repeat(64 * 1024));
+    let sent = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (sent++ < 160) controller.enqueue(chunk);
+        else controller.close();
+      },
+    });
+    const status = await fetch(URL, {
+      method: "POST",
+      headers: JSON_HEADERS,
+      body,
+      duplex: "half",
+    } as RequestInit)
+      .then((r) => r.status)
+      .catch(() => "connection closed");
+    expect([413, "connection closed"]).toContain(status);
   });
 });

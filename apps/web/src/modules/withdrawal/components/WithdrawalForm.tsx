@@ -21,6 +21,7 @@ export const WithdrawalForm = () => {
 
   const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSending) return;
     const form = new FormData(event.currentTarget);
     const body = {
       name: String(form.get("name") ?? "").trim(),
@@ -148,11 +149,15 @@ export const WithdrawalForm = () => {
         />
       </div>
 
-      {error && <p className="input-error">{error}</p>}
+      {error && (
+        <p className="input-error" role="alert">
+          {error}
+        </p>
+      )}
 
       <button
         type="submit"
-        disabled={isSending}
+        aria-disabled={isSending}
         className="btn btn--accent btn--block withdraw-submit"
       >
         {isSending ? "Wird gesendet…" : "Widerruf bestätigen"}

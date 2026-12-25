@@ -1,5 +1,4 @@
 import type { ProductVariant } from "../../types/global";
-import { getPercentageDiff } from "./get-percentage-diff";
 import { convertToLocale } from "./money";
 
 export const getPricesForVariant = (variant: ProductVariant) => {
@@ -27,10 +26,6 @@ export const getPricesForVariant = (variant: ProductVariant) => {
     currency_code: variant.calculated_price.currency_code,
     variant_title: variant.title,
     price_type: variant.calculated_price.calculated_price.price_list_type,
-    percentage_diff: getPercentageDiff(
-      variant.calculated_price.original_amount,
-      variant.calculated_price.calculated_amount,
-    ),
   };
 };
 

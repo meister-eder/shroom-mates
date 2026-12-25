@@ -1,0 +1,17 @@
+---
+// Shown for uncaught errors and, via unavailable(), while Medusa can't be reached.
+export const prerender = false;
+
+import ErrorPage from "@components/ErrorPage.astro";
+---
+
+<ErrorPage
+  title="Gerade nicht erreichbar | shroom-mates"
+  description="Der Shop ist gerade nicht erreichbar."
+  code="Kurze Pause"
+  heading="Hier hakt es gerade."
+  lead="Bitte versuch es in ein paar Minuten noch einmal. Wenn du schon bestellt hast: Deine Bestellung ist sicher, die Bestätigung kommt per E-Mail."
+>
+  <a class="btn btn--primary" href="/">Zur Startseite</a>
+  <a class="btn btn--secondary" href="/kontakt/">Kontakt</a>
+</ErrorPage>

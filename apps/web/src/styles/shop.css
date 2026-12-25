@@ -54,7 +54,8 @@
   color: var(--color-ink);
 }
 
-.text-btn:disabled {
+.text-btn:disabled,
+.text-btn[aria-disabled="true"] {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -83,11 +84,12 @@
   cursor: pointer;
 }
 
-.qty-stepper button:hover:not(:disabled) {
+.qty-stepper button:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--color-cream);
 }
 
-.qty-stepper button:disabled {
+.qty-stepper button:disabled,
+.qty-stepper button[aria-disabled="true"] {
   opacity: 0.35;
   cursor: not-allowed;
 }
@@ -181,6 +183,13 @@
   line-height: 1;
   cursor: pointer;
   transition: background-color 0.15s ease;
+}
+
+/* Hier füllt die Navigation die Zeile, sonst ragt die Pille über den Rand */
+@media (min-width: 1024px) and (max-width: 1151px) {
+  .cart-pill__label {
+    display: none;
+  }
 }
 
 .cart-pill:hover {
@@ -283,8 +292,8 @@
   }
 }
 
-/* Seite hinter dem modalen Pilzkorb nicht scrollen */
-body:has(.cart-drawer[open]) {
+/* Seite hinter dem modalen Pilzkorb nicht scrollen (html ist der Scroller) */
+html:has(.cart-drawer[open]) {
   overflow: hidden;
 }
 
@@ -689,7 +698,7 @@ a.chip:hover {
 }
 
 a.chip[aria-current="page"] {
-  background: var(--color-accent);
+  background: var(--color-ink);
   color: var(--color-cream);
 }
 
@@ -886,12 +895,13 @@ a.chip[aria-current="page"] {
     box-shadow 0.15s ease;
 }
 
-.quick-add:hover:not(:disabled) {
+.quick-add:hover:not(:disabled, [aria-disabled="true"]) {
   box-shadow: 3px 3px 0 var(--color-accent);
   transform: translate(-1px, -1px);
 }
 
-.quick-add:disabled {
+.quick-add:disabled,
+.quick-add[aria-disabled="true"] {
   opacity: 0.6;
   cursor: progress;
 }
@@ -1082,13 +1092,13 @@ a.chip[aria-current="page"] {
 }
 
 .pdp__media {
-  flex: 1 1 520px;
+  flex: 1 1 440px;
   min-width: 0;
 }
 
 .pdp__info {
   display: flex;
-  flex: 1 1 420px;
+  flex: 1 1 380px;
   flex-direction: column;
   gap: 20px;
   min-width: 0;
@@ -1132,7 +1142,7 @@ a.chip[aria-current="page"] {
   background: var(--color-olive-soft);
 }
 .cat-pill--stone {
-  background: var(--color-stone);
+  background: var(--lilac-deep);
 }
 
 @media (max-width: 768px) {
@@ -1647,7 +1657,7 @@ a.chip[aria-current="page"] {
 }
 
 .how-band__inner {
-  max-width: var(--container);
+  max-width: calc(var(--container) - 2 * var(--gutter));
   margin: 0 auto;
 }
 
@@ -1697,7 +1707,8 @@ a.chip[aria-current="page"] {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: var(--color-accent);
+  border: 2px solid var(--color-cream);
+  background: var(--color-ink);
   color: var(--color-cream);
 }
 
@@ -1771,7 +1782,7 @@ a.chip[aria-current="page"] {
   background: var(--color-olive-soft);
 }
 .pair-card--stone {
-  background: var(--color-stone);
+  background: var(--lilac-deep);
 }
 
 .pair-card--more,
@@ -1780,6 +1791,10 @@ a.chip[aria-current="page"] {
   border: 3px dashed var(--color-ink);
   box-shadow: none;
   transform: none;
+}
+
+.pair-card > :not(.pair-card__img) {
+  min-width: 0;
 }
 
 .pair-card__img {
@@ -1804,6 +1819,8 @@ a.chip[aria-current="page"] {
   line-height: 1.1;
   color: var(--color-ink);
   text-decoration: none;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .pair-card__title::after {
@@ -2007,7 +2024,8 @@ a.chip[aria-current="page"] {
 
   .shop-side {
     position: sticky;
-    top: 1.5rem;
+    /* unter dem klebenden Header */
+    top: 9.5rem;
   }
 }
 

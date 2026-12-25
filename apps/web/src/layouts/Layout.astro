@@ -14,7 +14,7 @@ import WaveRoller from "@shroom-mates/ui/WaveRoller.astro";
 import "@styles/global.css";
 import "@styles/shop.css";
 import "@styles/site.css";
-import { jsonLd } from "../utils/json-ld";
+import { jsonLd } from "@shroom-mates/ui/json-ld";
 
 interface Props {
   /** Page title; " | shroom-mates" is appended unless the title already names the brand */
@@ -156,6 +156,11 @@ const breadcrumbNames: Record<string, string> = {
   impressum: "Impressum",
   faq: "Häufige Fragen",
   gastronomie: "Gastronomie",
+  shop: "Shop",
+  agb: "AGB",
+  widerruf: "Widerruf",
+  datenschutz: "Datenschutz",
+  gewaehrleistung: "Gewährleistung",
 };
 pathSegments.forEach((segment, index) => {
   breadcrumbItems.push({
@@ -217,7 +222,8 @@ const breadcrumbSchema = {
 
     <!-- Breadcrumb Structured Data -->
     {
-      showStructuredData && pathSegments.length > 0 && (
+      // Product pages bring their own breadcrumb with the category.
+      showStructuredData && type !== "product" && pathSegments.length > 0 && (
         <script
           type="application/ld+json"
           set:html={jsonLd(breadcrumbSchema)}
