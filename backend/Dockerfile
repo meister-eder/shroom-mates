@@ -49,4 +49,6 @@ USER medusa
 
 EXPOSE 9000
 
-CMD ["sh", "-c", "npx medusa db:migrate && npx medusa start"]
+# Without the flag a changed link table makes db:migrate wait for an answer forever.
+# Safe = never alters or drops a link table; see DEPLOYMENT.md, "Medusa updates".
+CMD ["sh", "-c", "npx medusa db:migrate --execute-safe-links && npx medusa start"]
